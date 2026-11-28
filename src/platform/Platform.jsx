@@ -17,6 +17,7 @@ import Credits from './Credits'
 import Subscription from './Subscription'
 import Admin from './Admin'
 import Account from './Account'
+import Counter from '../components/Counter'
 import './platform.css'
 import './app.css'
 
@@ -150,7 +151,9 @@ function TopBar() {
           {credits && (
             <NavLink to="/app/creditos" viewTransition className="topbar__credits" title="Créditos disponíveis · buscas feitas hoje">
               <img className="topbar__coin" src="/icons/moeda.webp" alt="" width="20" height="20" />
-              <strong key={credits.available} className="topbar__num">{fmtInt(credits.available)}</strong>
+              <strong className="topbar__num">
+                <Counter value={credits.available} locale="pt-BR" fontSize="1em" fontWeight="inherit" direction="auto" duration={0.7} bounce={0.2} stagger={0.04} fade={0.3} gap={0} decimals={0} minDigits={1} motionBlur intro tabular />
+              </strong>
               <span>créditos</span>
               <i aria-hidden="true" />
               <small>{fmtInt(credits.today_used)}/{fmtInt(credits.daily_limit)} buscas hoje</small>
