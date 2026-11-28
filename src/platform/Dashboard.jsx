@@ -247,10 +247,6 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'earnings',
-      content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
-    },
-    {
       id: 'fit',
       content: (
         <div className="bk">
@@ -266,9 +262,13 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'new', onClick: newProspect,
+      id: 'earnings', colSpan: 2,
+      content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
+    },
+    {
+      id: 'new', colSpan: 4, onClick: newProspect,
       content: (
-        <div className="bk bk--cta bk--cta-sm">
+        <div className="bk bk--cta">
           <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" />
           <div>
             <h3>Nova prospecção</h3>
