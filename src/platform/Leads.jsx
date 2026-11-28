@@ -3,6 +3,9 @@ import { LuDownload, LuSearch, LuPhone, LuMail, LuMapPin } from 'react-icons/lu'
 import { api, fmtDateTime, fmtInt } from '../lib/api'
 import { catLabel } from '../lib/category'
 import { ListSkeleton } from './Skeleton'
+import EmptyState from './EmptyState'
+import { useNavigate } from 'react-router-dom'
+import { useProspect, emptyConfig } from './Platform'
 
 // WhatsApp exige o número com código do país (Brasil = 55 quando vier só DDD + número)
 const waLink = phone => {
@@ -16,6 +19,9 @@ export default function Leads() {
   const [leads, setLeads] = useState(null)
   const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
+  const navigate = useNavigate()
+  const { setConfig, setResult } = useProspect()
+  const newProspect = () => { setConfig(emptyConfig()); setResult(null); navigate('/app/prospectar') }
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -39,7 +45,13 @@ export default function Leads() {
       </div>
       {error && <p className="form-error">{error}</p>}
       {leads === null ? <ListSkeleton rows={6} /> : leads.length === 0 ? (
-        <div className="card empty-state"><img className="empty-state__icon" src="/icons/robo.webp" alt="" width="88" height="88" /><p><strong>Nenhum lead ainda.</strong> Mapeie uma região e capture as empresas que interessam.</p></div>
+        q ? (
+          <EmptyState art="leads" badge="Leads" title="Nenhum lead neste filtro" text="Nenhum lead combina com a sua busca. Tente outro nome, categoria ou cidade."
+            action={<button className="btn btn--ghost btn--sm" onClick={() => setQ('')}>Limpar filtro</button>} />
+        ) : (
+          <EmptyState art="leads" badge="Leads" title="Nenhum lead ainda" text="Mapeie uma região e capture as empresas que interessam: os contatos encontrados aparecem aqui, prontos para prospectar."
+            action={<button className="btn btn--primary btn--sm" onClick={newProspect}>+ Buscar leads</button>} />
+        )
       ) : (
         <>
           <p className="hint">{fmtInt(total)} lead(s){q && ' no filtro'}{total > leads.length && ` · mostrando os ${fmtInt(leads.length)} mais recentes (use o filtro ou exporte o CSV para ver todos)`}</p>

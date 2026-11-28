@@ -7,6 +7,7 @@ import { useProspect, emptyConfig } from './Platform'
 import { useAuth } from '../lib/auth'
 import { tierOf, TIERS } from '../lib/tiers'
 import { ListSkeleton } from './Skeleton'
+import EmptyState from './EmptyState'
 
 // Converte a configuração salva no servidor para o formato da tela de prospecção
 export const toDraft = c => ({
@@ -58,7 +59,8 @@ export default function Saved() {
       </header>
       {error && <p className="form-error">{error}</p>}
       {searches === null ? <ListSkeleton rows={3} /> : searches.length === 0 ? (
-        <div className="card empty-state"><img className="empty-state__icon" src="/icons/pasta.webp" alt="" width="88" height="88" /><p><strong>Nenhuma busca salva.</strong> Na tela Prospectar, configure sua busca e clique em <em>Salvar busca</em>.</p></div>
+        <EmptyState art="searches" badge="Buscas" title="Nenhuma busca salva" text="Na tela Prospectar, configure segmento, região e áreas e clique em Salvar busca para repetir com um clique."
+          action={<button className="btn btn--primary btn--sm" onClick={() => { setConfig(emptyConfig()); setResult(null); navigate('/app/prospectar') }}>Nova busca</button>} />
       ) : (
         <div className="saved-grid">
           {searches.map(s => (

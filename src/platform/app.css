@@ -748,3 +748,29 @@ button.topbar__avatar:hover, button.topbar__avatar[aria-expanded="true"] { trans
 .app .swipe-text strong { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .swipe-text small { font-size: 12px; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .swipe-row__surface .activity__num { flex: none; }
+
+/* ---------- estados vazios ilustrados ---------- */
+.app .es { display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; padding: 36px 28px 32px; border-radius: 22px; text-align: center; color: #efeaff;
+  background: radial-gradient(120% 70% at 50% 0%, #2a1858 0%, #120d22 45%, #0c0a16 100%); border: 1px solid #2b2347;
+  box-shadow: inset 0 1px 0 #ffffff10, 0 30px 80px -30px #7c3aed66; }
+.app .es::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(#ffffff14 1px, transparent 1px);
+  background-size: 18px 18px; -webkit-mask: radial-gradient(70% 55% at 50% 30%, #000, transparent); mask: radial-gradient(70% 55% at 50% 30%, #000, transparent); }
+.es__stage { position: relative; width: min(380px, 100%); height: auto; aspect-ratio: 19 / 10; margin: 0 auto 22px; }
+.es__stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.es-ln { stroke: #a78bfa; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.es-dim { stroke: #4b3c80; }
+.es-sk { fill: #2c2450; }
+.es-ac { fill: #a78bfa; }
+.es-glow { filter: drop-shadow(0 0 8px #8b5cf6); }
+.es-float { animation: es-float 4s ease-in-out infinite; }
+.es-spin { transform-origin: 190px 98px; animation: es-spin 24s linear infinite; }
+@keyframes es-float { 50% { transform: translateY(-5px); } }
+@keyframes es-spin { to { transform: rotate(360deg); } }
+.es__badge { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: #c4b5fd; background: #8b5cf61a; border: 1px solid #8b5cf640; padding: 5px 10px; border-radius: 999px; }
+.es__badge i { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+.app .es .es__title { position: relative; margin: 14px 0 8px; font-size: 21px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; color: #efeaff; }
+.app .es__text { position: relative; margin: 0 auto 24px; max-width: 340px; color: #9890b6; font-size: 14px; line-height: 1.55; }
+.app .es__text:last-child { margin-bottom: 0; }
+.es__acts { position: relative; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .es-float, .es-spin { animation: none; } }

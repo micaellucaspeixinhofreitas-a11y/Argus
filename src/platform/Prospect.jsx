@@ -7,6 +7,7 @@ import {
 import MapView from './MapView'
 import CategoryPicker from './CategoryPicker'
 import CountUp from '../components/CountUp'
+import EmptyState from './EmptyState'
 import ProLock from './ProLock'
 import { TIERS } from '../lib/tiers'
 import { burst } from './fx'
@@ -588,10 +589,8 @@ export default function Prospect() {
             </p>
           </div>
         ) : (
-          <div className="results card empty-state">
-            <img className="empty-state__icon" src="/icons/pino.webp" alt="" width="88" height="88" />
-            <p><strong>Nenhum mapeamento ainda.</strong> Defina o alvo, marque áreas no mapa e clique em <em>Mapear oportunidades</em>.</p>
-          </div>
+          <EmptyState className="results" art="map" badge="Mapeamentos" title="Nenhum mapeamento ainda"
+            text="Defina o alvo, marque áreas no mapa e clique em Mapear oportunidades para a Argus encontrar as empresas da região." />
         )}
       </section>
     </div>
