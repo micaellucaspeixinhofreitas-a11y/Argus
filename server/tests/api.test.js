@@ -142,6 +142,11 @@ try {
   assert.equal(r.status, 201); assert.equal(r.data.subscription.status, 'pending_payment')
 
   // dashboard
+  // ganhos editáveis do Dashboard
+  r = await api('POST', 'dashboard/earnings', { amount: 1234.56 }); assert.equal(r.data.earnings_cents, 123456)
+  r = await api('POST', 'dashboard/earnings', { amount: -5 }); assert.equal(r.data.earnings_cents, 0, 'ganhos nunca negativos')
+  await api('POST', 'dashboard/earnings', { amount: 1234.56 })
+  r = await api('GET', 'dashboard?dias=7'); assert.equal(r.data.earnings_cents, 123456)
   r = await api('GET', 'dashboard?dias=7')
   assert.equal(r.status, 200); assert.equal(r.data.series.length, 7); assert.ok(r.data.totals.leads >= 1); assert.ok(r.data.totals.runs >= 1)
   assert.ok(r.data.recentLeads.length >= 1 && r.data.segments.find(x => x.label === 'dentistas'))

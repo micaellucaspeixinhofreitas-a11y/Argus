@@ -392,6 +392,20 @@ a.activity__num { color: var(--acc-2); }
 .magic-bento__card:hover .bk__hero { transform: translateY(-6px) rotate(-6deg); }
 .bk--cta h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
 .bk--cta p { margin: 0; font-size: 13.5px; color: rgba(244, 244, 245, .6); line-height: 1.5; }
+.bk__edit { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 99px; background: rgba(255, 255, 255, .04); color: #c4b5fd; font: inherit; font-size: 12px; cursor: pointer; transition: background .2s; }
+.bk__edit:hover { background: rgba(139, 92, 246, .18); }
+.bk__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: auto; min-width: 0; }
+.bk__input { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; border-radius: 12px; border: 1px solid rgba(139, 92, 246, .5); background: rgba(0, 0, 0, .3); font-size: 20px; font-weight: 600; color: rgba(244, 244, 245, .6); }
+.bk__input input { flex: 1; min-width: 0; width: 100%; height: auto; padding: 0; border: 0 !important; outline: 0; box-shadow: none !important; background: none !important; color: #f4f4f5; font: inherit; font-variant-numeric: tabular-nums; }
+.bk__form-actions { display: flex; gap: 8px; }
+.bk__form-actions .btn { flex: 1; min-width: 0; justify-content: center; }
+.bk__err { color: #f87171; font-size: 12px; }
+/* cartão "Nova prospecção" em uma coluna: ícone em cima, texto embaixo */
+.bk--cta-sm { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 8px; }
+.bk--cta-sm .bk__hero { position: absolute; top: 14px; right: 14px; width: 72px; height: 72px; }
+.bk--cta-sm h3 { font-size: 16px; }
+.bk--cta-sm p { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bk--cta-sm .bk__link { margin-top: 2px; }
 .bk__link { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 500; color: #c4b5fd; }
 @media (max-width: 700px) {
   .bk__num { font-size: 30px; }

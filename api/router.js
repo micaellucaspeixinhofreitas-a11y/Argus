@@ -434,7 +434,7 @@ on('GET', 'dashboard', async ({ req, url }) => {
   const user = await requireUser(req)
   const days = [7, 30, 90].includes(Number(url.searchParams.get('dias'))) ? Number(url.searchParams.get('dias')) : 30
   const uid = user.id
-  const [totals, prev, series, segments, cities, categories, quality, runs, leads, searches] = await Promise.all([
+  const [totals, prev, series, segments, cities, categories, quality, runs, leads, searches, earnings] = await Promise.all([
     query(
       `select (select count(*) from leads where user_id = $1)::int as leads,
               (select count(*) from leads where user_id = $1 and high_fit)::int as leads_high_fit,
@@ -480,13 +480,23 @@ on('GET', 'dashboard', async ({ req, url }) => {
       `select l.id, l.captured_at, l.high_fit, c.name, c.city, c.category, c.phone
          from leads l join companies c on c.id = l.company_id where l.user_id = $1 order by l.captured_at desc limit 6`, [uid]),
     query('select id, name, config, last_run_at from saved_searches where user_id = $1 order by coalesce(last_run_at, created_at) desc limit 4', [uid]),
+    query('select earnings_cents from users where id = $1', [uid]),
   ])
   return {
     days, totals: totals.rows[0], previous: prev.rows[0], series: series.rows,
     segments: segments.rows, cities: cities.rows, categories: categories.rows, quality: quality.rows[0],
     recentRuns: runs.rows, recentLeads: leads.rows, savedSearches: searches.rows,
+    earnings_cents: Number(earnings.rows[0]?.earnings_cents || 0),
     credits: await creditStatus(uid),
   }
+})
+
+// Ganhos: valor que o próprio usuário informa no Dashboard (em reais, até R$ 1 bilhão)
+on('POST', 'dashboard/earnings', async ({ req, body }) => {
+  const user = await requireUser(req)
+  const cents = Math.round(num(body.amount, 0, 1e9, 0) * 100)
+  await query('update users set earnings_cents = $2 where id = $1', [user.id, cents])
+  return { earnings_cents: cents }
 })
 
 // ---------- leads ----------

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone } from 'react-icons/lu'
+import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone, LuPencil } from 'react-icons/lu'
 import { api, fmtInt, fmtDate, fmtDateTime } from '../lib/api'
 import { catLabel } from '../lib/category'
 import { useAuth } from '../lib/auth'
@@ -27,6 +27,52 @@ const Num = props => (
   <Counter locale="pt-BR" fontSize="1em" fontWeight="inherit" direction="auto" duration={0.7} bounce={0.2}
     stagger={0.04} fade={0.3} gap={0} decimals={0} minDigits={1} motionBlur intro tabular {...props} />
 )
+
+// Cartão "Ganhos": valor que a pessoa informa (salvo na conta), mostrado com o Counter
+function Earnings({ cents, onSave }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const start = e => {
+    e.stopPropagation()
+    setDraft(cents ? (cents / 100).toFixed(2).replace('.', ',') : '')
+    setErr('')
+    setEditing(true)
+  }
+  const save = async e => {
+    e.preventDefault()
+    const amount = Number(draft.replace(/\./g, '').replace(',', '.'))
+    if (!Number.isFinite(amount) || amount < 0) { setErr('Valor inválido'); return }
+    setBusy(true)
+    try { await onSave(amount); setEditing(false) } catch (x) { setErr(x.message) } finally { setBusy(false) }
+  }
+  return (
+    <div className="bk">
+      <div className="bk__head"><img src="/icons/diamante.webp" alt="" width="34" height="34" /><span>Ganhos</span>
+        {!editing && <button type="button" className="bk__edit" onClick={start}><LuPencil aria-hidden="true" /> Editar</button>}
+      </div>
+      {editing ? (
+        <form className="bk__form" onSubmit={save} onClick={e => e.stopPropagation()}>
+          <label className="bk__input"><span>R$</span>
+            <input autoFocus inputMode="decimal" value={draft} placeholder="0,00" aria-label="Ganhos em reais"
+              onChange={e => setDraft(e.target.value.replace(/[^\d.,]/g, ''))} onKeyDown={e => e.key === 'Escape' && setEditing(false)} />
+          </label>
+          <div className="bk__form-actions">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(false)}>Cancelar</button>
+            <button className="btn btn--primary btn--sm" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button>
+          </div>
+          {err && <small className="bk__err">{err}</small>}
+        </form>
+      ) : (
+        <>
+          <strong className="bk__num"><Num value={cents / 100} prefix="R$ " decimals={2} /></strong>
+          <small className="bk__foot">Quanto você já faturou com os leads da Argus</small>
+        </>
+      )}
+    </div>
+  )
+}
 
 const PERIODS = [[7, '7 dias'], [30, '30 dias'], [90, '90 dias']]
 const pct = (part, total) => (total ? Math.round((part / total) * 100) : 0)
@@ -106,6 +152,11 @@ export default function Dashboard() {
   useEffect(() => {
     api(`dashboard?dias=${days}`).then(setData).catch(e => setError(e.message))
   }, [days])
+
+  const saveEarnings = async amount => {
+    const r = await api('dashboard/earnings', { method: 'POST', body: { amount } })
+    setData(d => ({ ...d, earnings_cents: r.earnings_cents }))
+  }
 
   // ações das linhas deslizáveis
   const removeLead = async id => {
@@ -196,6 +247,10 @@ export default function Dashboard() {
       ),
     },
     {
+      id: 'earnings',
+      content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
+    },
+    {
       id: 'fit',
       content: (
         <div className="bk">
@@ -211,9 +266,9 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'new', colSpan: 2, onClick: newProspect,
+      id: 'new', onClick: newProspect,
       content: (
-        <div className="bk bk--cta">
+        <div className="bk bk--cta bk--cta-sm">
           <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" />
           <div>
             <h3>Nova prospecção</h3>
