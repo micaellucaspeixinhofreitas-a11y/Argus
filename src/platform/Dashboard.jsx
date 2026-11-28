@@ -6,7 +6,7 @@ import { catLabel } from '../lib/category'
 import { useAuth } from '../lib/auth'
 import { useProspect, emptyConfig } from './Platform'
 import MagicBento from '../components/MagicBento'
-import CountUp from '../components/CountUp'
+import Counter from '../components/Counter'
 import { PageSkeleton } from './Skeleton'
 import SwipeRow from '../components/SwipeRow'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -21,6 +21,12 @@ const waLink = phone => {
 }
 // cores das linhas deslizáveis, no tom dos cartões da plataforma
 const SWIPE = { actionColor: '#e5484d', drawerColor: '#27272f', rowColor: '#141418', textColor: '#ededf0', height: 60, radius: 12, actionWidth: 84 }
+
+// número que gira como odômetro (Counter do React Bits) no tamanho do cartão
+const Num = props => (
+  <Counter locale="pt-BR" fontSize="1em" fontWeight="inherit" direction="auto" duration={0.7} bounce={0.2}
+    stagger={0.04} fade={0.3} gap={0} decimals={0} minDigits={1} motionBlur intro tabular {...props} />
+)
 
 const PERIODS = [[7, '7 dias'], [30, '30 dias'], [90, '90 dias']]
 const pct = (part, total) => (total ? Math.round((part / total) * 100) : 0)
@@ -143,7 +149,7 @@ export default function Dashboard() {
           <div className="bk__head"><img src="/icons/chat.webp" alt="" width="34" height="34" /><span>Leads capturados · {days} dias</span></div>
           <div className="bk__row">
             <div>
-              <strong className="bk__num"><CountUp value={t.leads_period} /></strong>
+              <strong className="bk__num"><Num value={t.leads_period} /></strong>
               <Delta now={t.leads_period} before={p.leads} />
             </div>
             <div className="magic-bento__bars-plot bk__spark" aria-label="Leads nos últimos 14 dias">
@@ -162,7 +168,7 @@ export default function Dashboard() {
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/pino.webp" alt="" width="34" height="34" /><span>Mapeamentos · {days} dias</span></div>
-          <strong className="bk__num"><CountUp value={t.runs_period} /></strong>
+          <strong className="bk__num"><Num value={t.runs_period} /></strong>
           <Delta now={t.runs_period} before={p.runs} />
           <small className="bk__foot">{fmtInt(t.runs)} no total</small>
         </div>
@@ -173,7 +179,7 @@ export default function Dashboard() {
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/moeda.webp" alt="" width="34" height="34" /><span>Créditos disponíveis</span></div>
-          <strong className="bk__num"><CountUp value={c.available} /></strong>
+          <strong className="bk__num"><Num value={c.available} /></strong>
           <span className="bk__meter"><i style={{ width: `${creditPct}%` }} /></span>
           <small className="bk__foot">de {fmtInt(c.monthly_credits)} · plano {c.plan?.name} · buscas hoje {fmtInt(c.today_used)}/{fmtInt(c.daily_limit)}</small>
         </div>
@@ -184,7 +190,7 @@ export default function Dashboard() {
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/dados.webp" alt="" width="34" height="34" /><span>Empresas mapeadas</span></div>
-          <strong className="bk__num"><CountUp value={t.mapped} /></strong>
+          <strong className="bk__num"><Num value={t.mapped} /></strong>
           <small className="bk__foot">{fmtInt(t.leads)} viraram leads · {pct(t.leads, t.mapped)}% de aproveitamento</small>
         </div>
       ),
@@ -195,7 +201,7 @@ export default function Dashboard() {
         <div className="bk">
           <div className="bk__head"><img src="/icons/estrela.webp" alt="" width="34" height="34" /><span>Leads de alta aderência</span></div>
           {q.scored ? <>
-            <strong className="bk__num"><CountUp value={pct(q.high_fit, q.scored)} suffix="%" /></strong>
+            <strong className="bk__num"><Num value={pct(q.high_fit, q.scored)} suffix="%" /></strong>
             <small className="bk__foot">{fmtInt(q.high_fit)} de {fmtInt(q.scored)} leads qualificados atendem aos seus critérios</small>
           </> : <>
             <strong className="bk__num">—</strong>
