@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import Signature from '../components/Signature'
 import { contact } from '../data'
 
 const UPDATED = '24/11/2026'
@@ -165,6 +166,7 @@ export default function Legal({ doc }) {
           <Link to="/termos">Termos de Uso</Link>
           <Link to="/privacidade">Política de Privacidade</Link>
         </nav>
+        <Signature className="signature--center" />
       </div>
     </main>
   )
