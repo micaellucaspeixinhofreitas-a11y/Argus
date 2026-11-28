@@ -237,7 +237,7 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'mapped',
+      id: 'mapped', colSpan: 2,
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/dados.webp" alt="" width="34" height="34" /><span>Empresas mapeadas</span></div>
@@ -247,7 +247,7 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'fit',
+      id: 'fit', colSpan: 2,
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/estrela.webp" alt="" width="34" height="34" /><span>Leads de alta aderência</span></div>
@@ -266,7 +266,7 @@ export default function Dashboard() {
       content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
     },
     {
-      id: 'new', colSpan: 4, onClick: newProspect,
+      id: 'new', colSpan: 2, onClick: newProspect,
       content: (
         <div className="bk bk--cta">
           <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" />
