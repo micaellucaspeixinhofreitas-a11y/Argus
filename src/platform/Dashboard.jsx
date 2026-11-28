@@ -194,25 +194,8 @@ export default function Dashboard() {
   // cartões do bento com os números reais da conta
   const bentoItems = [
     {
-      id: 'leads', colSpan: 2,
-      content: (
-        <div className="bk">
-          <div className="bk__head"><img src="/icons/chat.webp" alt="" width="34" height="34" /><span>Leads capturados · {days} dias</span></div>
-          <div className="bk__row">
-            <div>
-              <strong className="bk__num"><Num value={t.leads_period} /></strong>
-              <Delta now={t.leads_period} before={p.leads} />
-            </div>
-            <div className="magic-bento__bars-plot bk__spark" aria-label="Leads nos últimos 14 dias">
-              {recent.map((d, i) => (
-                <span key={d.day} className="magic-bento__bar" title={`${shortDay(d.day)}: ${d.leads}`}
-                  data-peak={d.leads && d.leads === peak ? '' : undefined} style={{ '--h': Math.max(0.04, d.leads / peak), '--i': i }} />
-              ))}
-            </div>
-          </div>
-          <small className="bk__foot">{fmtInt(t.leads)} leads no total · últimos 14 dias no gráfico</small>
-        </div>
-      ),
+      id: 'earnings', colSpan: 2,
+      content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
     },
     {
       id: 'runs',
@@ -233,6 +216,27 @@ export default function Dashboard() {
           <strong className="bk__num"><Num value={c.available} /></strong>
           <span className="bk__meter"><i style={{ width: `${creditPct}%` }} /></span>
           <small className="bk__foot">de {fmtInt(c.monthly_credits)} · plano {c.plan?.name} · buscas hoje {fmtInt(c.today_used)}/{fmtInt(c.daily_limit)}</small>
+        </div>
+      ),
+    },
+    {
+      id: 'leads', colSpan: 2,
+      content: (
+        <div className="bk">
+          <div className="bk__head"><img src="/icons/chat.webp" alt="" width="34" height="34" /><span>Leads capturados · {days} dias</span></div>
+          <div className="bk__row">
+            <div>
+              <strong className="bk__num"><Num value={t.leads_period} /></strong>
+              <Delta now={t.leads_period} before={p.leads} />
+            </div>
+            <div className="magic-bento__bars-plot bk__spark" aria-label="Leads nos últimos 14 dias">
+              {recent.map((d, i) => (
+                <span key={d.day} className="magic-bento__bar" title={`${shortDay(d.day)}: ${d.leads}`}
+                  data-peak={d.leads && d.leads === peak ? '' : undefined} style={{ '--h': Math.max(0.04, d.leads / peak), '--i': i }} />
+              ))}
+            </div>
+          </div>
+          <small className="bk__foot">{fmtInt(t.leads)} leads no total · últimos 14 dias no gráfico</small>
         </div>
       ),
     },
@@ -260,10 +264,6 @@ export default function Dashboard() {
           </>}
         </div>
       ),
-    },
-    {
-      id: 'earnings', colSpan: 2,
-      content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
     },
     {
       id: 'new', colSpan: 2, onClick: newProspect,
