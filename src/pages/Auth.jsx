@@ -4,7 +4,6 @@ import { useAuth } from '../lib/auth'
 import { api } from '../lib/api'
 import { useSite } from '../lib/site'
 import AuthBackground from '../components/AuthBackground'
-import GoogleButton from '../components/GoogleButton'
 
 const GOOGLE_ERRORS = {
   google_cancelado: 'O login com Google foi cancelado.',
@@ -24,7 +23,6 @@ export default function Auth() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', accept: false })
   const [error, setError] = useState(() => GOOGLE_ERRORS[params.get('erro')] || '')
-  const [google, setGoogle] = useState(false)
   const [mail, setMail] = useState(true)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,7 +32,7 @@ export default function Auth() {
     if (!loading && user) navigate(next, { replace: true })
   }, [loading, user, navigate, next])
 
-  useEffect(() => { api('meta').then(m => { setGoogle(Boolean(m.googleAuth)); setMail(m.mail !== false) }).catch(() => {}) }, [])
+  useEffect(() => { api('meta').then(m => { setMail(m.mail !== false) }).catch(() => {}) }, [])
 
   const set = k => e => {
     if (k === 'accept' && e.target.checked) setError('')
@@ -76,15 +74,6 @@ export default function Auth() {
         {mode === 'forgot' && <img className="auth__icon" src="/icons/envelope.webp" alt="" width="64" height="64" />}
         <h1>{title}</h1>
         <p className="muted">{lead}</p>
-        {google && mode !== 'forgot' && (
-          <>
-            <GoogleButton next={next} />
-            {mode === 'register' && (
-              <p className="auth__fine">Ao continuar com Google, você aceita os <Link to="/termos" target="_blank">Termos de Uso</Link> e a <Link to="/privacidade" target="_blank">Política de Privacidade</Link>.</p>
-            )}
-            <div className="auth__or"><span>ou com e-mail</span></div>
-          </>
-        )}
         {mode === 'register' && (
           <label className="field">
             <span>Nome</span>
