@@ -62,7 +62,7 @@
 .app__content.pf-main { max-width: 1440px; margin: 0 auto; padding: 32px 24px 48px; }
 .app .page { max-width: 1120px; margin: 0 auto; gap: 24px; }
 .app .page__head { padding: 0 0 20px; border-bottom: 1px solid var(--b1); align-items: flex-end; gap: 16px; }
-.app .page h1 { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
+.app .page h1 { font-family: 'Unbounded', var(--ui); font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
 .app .page__head p.muted { margin-top: 4px; font-size: 14px; color: var(--t2); }
 .app .page h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
 .app .page > h2 { margin: 16px 0 -8px; font-size: 15px; }
@@ -241,15 +241,11 @@
 .app .page__head p a, .app .muted a { color: var(--acc-2); }
 
 /* ---------------- ícones 3D ---------------- */
-.app .page__head > div:first-child { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
-.app .page__head > div:first-child > :not(.page__icon) { grid-column: 2; }
-.page__icon { grid-row: 1 / span 3; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(139, 92, 246, .45)); }
 .app .step__head > .step__icon { width: 36px; height: 36px; flex: none; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(139, 92, 246, .45)); }
 .empty-state__icon { width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(0 12px 26px rgba(139, 92, 246, .5)); animation: icon-float 4s ease-in-out infinite; }
 .pro-lock__img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 12px 26px rgba(139, 92, 246, .55)); }
 @keyframes icon-float { 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .empty-state__icon { animation: none; } }
-@media (max-width: 700px) { .page__icon { width: 44px; height: 44px; } }
 .plan-card__icon { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(139, 92, 246, .45)); margin-bottom: 2px; }
 .coupon__label { display: inline-flex; align-items: center; gap: 8px; }
 .coupon__label img, .h2-icon img { object-fit: contain; filter: drop-shadow(0 3px 8px rgba(139, 92, 246, .5)); }
@@ -505,7 +501,6 @@ a.activity__num { color: var(--acc-2); }
   .app .table tbody tr { animation: pf-fade .45s ease both; }
 
   /* ícones 3D vivos */
-  .page__icon { animation: pf-float 4.5s ease-in-out infinite; }
   .step__icon, .h2-ic, .bk__head img, .account-card h2 img, .h2-icon img { transition: transform .35s cubic-bezier(.34, 1.4, .64, 1); }
   .step:hover .step__icon, .card:hover .h2-ic, .magic-bento__card:hover .bk__head img, .account-card:hover h2 img, .card:hover .h2-icon img { animation: pf-wiggle .6s ease; }
   .plan-card__icon { transition: transform .4s cubic-bezier(.34, 1.4, .64, 1); }
@@ -814,3 +809,10 @@ button.topbar__avatar:hover, button.topbar__avatar[aria-expanded="true"] { trans
 .lead-status__sel.is-perdido { color: var(--t3); }
 .lead-status__deal { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, .35); background: rgba(0, 0, 0, .25); font-size: 13px; color: var(--t3); }
 .lead-status__deal input { flex: 1; min-width: 0; width: 80px; border: 0; outline: 0; background: none; color: var(--t1); font: 500 13px var(--ui); font-variant-numeric: tabular-nums; }
+
+.bk__num--empty { font-size: 20px !important; color: var(--t2) !important; font-weight: 500 !important; }
+.credit-help summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; color: var(--t2); }
+.credit-help summary::-webkit-details-marker { display: none; }
+.credit-help__i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--b2); font: 600 10px/1 var(--ui); font-style: italic; color: var(--t2); }
+.credit-help[open] .credit-help__i { border-color: var(--acc-2); color: var(--acc-2); }
+.credit-help p { margin: 6px 0 0; }

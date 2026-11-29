@@ -5,6 +5,7 @@ import Preloader from './components/Preloader'
 import Header from './sections/Header'
 import Hero from './sections/Hero'
 import Marquee from './sections/Marquee'
+import Showcase from './sections/Showcase'
 import About from './sections/About'
 import Services from './sections/Services'
 import Process from './sections/Process'
@@ -84,6 +85,7 @@ export default function App() {
       <main>
         <Hero ready={ready} />
         <Marquee />
+        <Showcase />
         <About />
         <Services />
         <Process />

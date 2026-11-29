@@ -480,7 +480,12 @@ main, .footer { position: relative; z-index: 1; }
 
 /* ============ Login / cadastro ============ */
 .auth { position: relative; min-height: 100svh; display: grid; place-items: center; align-content: center; gap: 28px; padding: 40px 16px; overflow: hidden; }
-.auth__bg { inset: 0; z-index: 0; pointer-events: none; }
+.auth__bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: var(--bg); }
+.auth__glow { position: absolute; border-radius: 50%; filter: blur(80px); }
+.auth__glow--a { width: 70vmax; height: 70vmax; left: 50%; top: -30vmax; transform: translateX(-50%); background: radial-gradient(circle, rgba(139, 92, 246, .32), transparent 65%); }
+.auth__glow--b { width: 50vmax; height: 50vmax; right: -20vmax; bottom: -25vmax; background: radial-gradient(circle, rgba(109, 40, 217, .22), transparent 65%); }
+.auth__grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 64px 64px; -webkit-mask: radial-gradient(60% 55% at 50% 35%, #000, transparent); mask: radial-gradient(60% 55% at 50% 35%, #000, transparent); }
 .auth > :not(.auth__bg) { position: relative; z-index: 1; }
 .auth__glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 30%, rgba(139,92,246,.25), transparent 70%); pointer-events: none; }
 .auth__brand img { display: block; height: auto; width: min(300px, 70vw); filter: drop-shadow(0 0 14px rgba(167,139,250,.4)); }
@@ -537,7 +542,7 @@ main, .footer { position: relative; z-index: 1; }
 .cookie-notice p { margin: 0; flex: 1; line-height: 1.5; }
 .cookie-notice a { color: var(--purple-3); text-decoration: underline; text-underline-offset: 3px; }
 .cookie-notice .btn { flex: none; }
-@media (max-width: 520px) { .cookie-notice { flex-direction: column; align-items: stretch; text-align: left; } }
+@media (max-width: 520px) { .cookie-notice { left: 10px; right: 10px; bottom: 10px; width: auto; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 14px; font-size: 13px; } .cookie-notice .btn { padding: 0 14px; } }
 
 /* o brilho dos botões especulares passa 24px da borda: não deixa gerar rolagem lateral */
 html, body { overflow-x: clip; }
@@ -597,3 +602,9 @@ html, body { overflow-x: clip; }
 .notfound h1 { margin-top: 12px; font-family: var(--display); font-size: clamp(26px, 5vw, 40px); line-height: 1.15; }
 .notfound__text { margin-top: 14px; color: var(--muted); font-size: 17px; }
 .notfound__acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+
+/* vídeo de demonstração */
+.showcase__frame { position: relative; margin: 48px auto 0; max-width: 1100px; border-radius: 24px; overflow: hidden; border: 1px solid var(--line-2);
+  box-shadow: 0 40px 120px -40px rgba(139, 92, 246, .55), 0 0 0 1px rgba(255,255,255,.04) inset; background: #050409; aspect-ratio: 16 / 9; }
+.showcase__frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 640px) { .showcase__frame { margin-top: 32px; border-radius: 16px; } }
