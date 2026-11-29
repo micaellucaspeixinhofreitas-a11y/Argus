@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { LuRadar, LuUsers, LuBookmark, LuCoins, LuCrown, LuShield, LuLogOut, LuHouse, LuLayoutDashboard, LuPlus, LuPanelLeftClose, LuPanelLeftOpen, LuDownload } from 'react-icons/lu'
+import { LuRadar, LuUsers, LuBookmark, LuCoins, LuCrown, LuShield, LuLogOut, LuHouse, LuLayoutDashboard, LuPlus, LuPanelLeftClose, LuPanelLeftOpen, LuDownload, LuUserCog } from 'react-icons/lu'
 import { useAuth } from '../lib/auth'
 import { fmtInt } from '../lib/api'
 import { useProspect, emptyConfig } from './Platform'
+import { planIcon } from '../lib/planIcon'
 
 const COLLAPSE_KEY = 'argus:sidebar-collapsed'
 const readCollapsed = () => { try { return localStorage.getItem(COLLAPSE_KEY) === '1' } catch { return false } }
@@ -35,6 +36,7 @@ export default function Sidebar({ open, onClose }) {
     { to: '/app/buscas', icon: <LuBookmark />, label: 'Buscas salvas' },
   ]
   const account = [
+    { to: '/app/conta', icon: <LuUserCog />, label: 'Minha conta' },
     { to: '/app/creditos', icon: <LuCoins />, label: 'Créditos', extra: credits ? fmtInt(credits.available) : null, alert: blocked },
     { to: '/app/planos', icon: <LuCrown />, label: pro ? 'Planos' : 'Assinar Pro', accent: !pro },
     ...(user?.is_admin ? [{ to: '/app/admin', icon: <LuShield />, label: 'Administração' }] : []),
@@ -70,6 +72,14 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         <div className="sb__foot">
+          <NavLink to="/app/conta" viewTransition className={({ isActive }) => `sb__me ${isActive ? 'is-active' : ''}`} title={collapsed ? (user?.name || 'Minha conta') : undefined}>
+            <span className="sb__avatar" aria-hidden="true">{(user?.name || user?.email || '?').trim().charAt(0).toUpperCase()}</span>
+            <span className="sb__who">
+              <strong>{user?.name || 'Minha conta'}</strong>
+              <small>{user?.email}</small>
+            </span>
+            {credits?.plan && <img className="sb__plan" src={planIcon(credits.plan)} alt={`Plano ${credits.plan.name}`} title={`Plano ${credits.plan.name}`} width="18" height="18" />}
+          </NavLink>
           <NavLink to="/" className="sb__link" title={collapsed ? 'Página inicial' : undefined}>
             <span className="sb__ic" aria-hidden="true"><LuHouse /></span><span className="sb__txt">Página inicial</span>
           </NavLink>

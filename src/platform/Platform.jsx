@@ -5,7 +5,6 @@ import { useAuth } from '../lib/auth'
 import { useSite } from '../lib/site'
 import Maintenance from '../pages/Maintenance'
 import AnnouncementBar from '../components/AnnouncementBar'
-import AccountMenu from './AccountMenu'
 import { initFx } from './fx'
 import { api, fmtInt } from '../lib/api'
 import Prospect from './Prospect'
@@ -96,7 +95,6 @@ function TopBar({ onMenu }) {
           <NavLink to="/app/planos" viewTransition className={`topbar__plan ${pro ? '' : 'is-upgrade'}`}>
             <LuCrown aria-hidden="true" /> <span>{pro ? 'Planos' : 'Assinar Pro'}</span>
           </NavLink>
-          <AccountMenu />
         </div>
       </div>
     </header>
