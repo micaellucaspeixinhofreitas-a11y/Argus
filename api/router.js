@@ -480,23 +480,18 @@ on('GET', 'dashboard', async ({ req, url }) => {
       `select l.id, l.captured_at, l.high_fit, c.name, c.city, c.category, c.phone
          from leads l join companies c on c.id = l.company_id where l.user_id = $1 order by l.captured_at desc limit 6`, [uid]),
     query('select id, name, config, last_run_at from saved_searches where user_id = $1 order by coalesce(last_run_at, created_at) desc limit 4', [uid]),
-    query('select earnings_cents from users where id = $1', [uid]),
+    query(`select coalesce(sum(deal_cents) filter (where status = 'cliente'), 0)::bigint as cents,
+                  count(*) filter (where status = 'cliente')::int as clients,
+                  count(*) filter (where status in ('contatado', 'negociando'))::int as open
+             from leads where user_id = $1`, [uid]),
   ])
   return {
     days, totals: totals.rows[0], previous: prev.rows[0], series: series.rows,
     segments: segments.rows, cities: cities.rows, categories: categories.rows, quality: quality.rows[0],
     recentRuns: runs.rows, recentLeads: leads.rows, savedSearches: searches.rows,
-    earnings_cents: Number(earnings.rows[0]?.earnings_cents || 0),
+    earnings: { cents: Number(earnings.rows[0].cents), clients: earnings.rows[0].clients, open: earnings.rows[0].open },
     credits: await creditStatus(uid),
   }
-})
-
-// Ganhos: valor que o próprio usuário informa no Dashboard (em reais, até R$ 1 bilhão)
-on('POST', 'dashboard/earnings', async ({ req, body }) => {
-  const user = await requireUser(req)
-  const cents = Math.round(num(body.amount, 0, 1e9, 0) * 100)
-  await query('update users set earnings_cents = $2 where id = $1', [user.id, cents])
-  return { earnings_cents: cents }
 })
 
 // ---------- leads ----------
@@ -507,7 +502,7 @@ on('POST', 'leads/capture', async ({ req, body }) => {
 })
 
 const leadsQuery = `
-  select l.id, l.captured_at, l.score, l.high_fit, l.run_id, c.id as company_id, c.name, c.category, c.phone, c.website,
+  select l.id, l.captured_at, l.score, l.high_fit, l.run_id, l.status, l.deal_cents, c.id as company_id, c.name, c.category, c.phone, c.website,
          c.email, c.address, c.city, c.opening_hours, c.social,
          st_y(c.geom::geometry) as lat, st_x(c.geom::geometry) as lng
     from leads l join companies c on c.id = l.company_id
@@ -518,9 +513,32 @@ on('GET', 'leads', async ({ req, url }) => {
   const user = await requireUser(req)
   const q = str(url.searchParams.get('q'), 80)
   const { rows } = await query(`${leadsQuery} limit 1000`, [user.id, q])
+  for (const r of rows) if (r.deal_cents != null) r.deal_cents = Number(r.deal_cents)
   const total = rows.length < 1000 ? rows.length
     : (await query(`select count(*)::int as n from (${leadsQuery}) t`, [user.id, q])).rows[0].n
   return { leads: rows, total }
+})
+
+// situação do lead no funil; o valor só vale quando vira cliente
+const LEAD_STATUS = ['novo', 'contatado', 'negociando', 'cliente', 'perdido']
+on('POST', 'leads/status', async ({ req, body }) => {
+  const user = await requireUser(req)
+  const status = String(body.status || '')
+  if (!LEAD_STATUS.includes(status)) fail(400, 'Situação inválida.')
+  const deal = status === 'cliente' && body.deal != null && body.deal !== '' ? Math.round(num(body.deal, 0, 1e9, 0) * 100) : null
+  const { rows } = await query(
+    `update leads set status = $3, deal_cents = $4, status_at = now() where id = $1 and user_id = $2 returning id, status, deal_cents`,
+    [Number(body.id), user.id, status, deal])
+  if (!rows[0]) fail(404, 'Lead não encontrado.')
+  return { lead: { ...rows[0], deal_cents: rows[0].deal_cents == null ? null : Number(rows[0].deal_cents) } }
+})
+
+// mensagem padrão do WhatsApp
+on('POST', 'account/whatsapp', async ({ req, body }) => {
+  const user = await requireUser(req)
+  const template = str(body.template, 600)
+  await query('update users set wa_template = $2 where id = $1', [user.id, template || null])
+  return { wa_template: template || null }
 })
 
 // excluir um lead (a empresa continua como "já recebida": não é cobrada de novo numa busca)
@@ -534,7 +552,7 @@ on('DELETE', 'leads', async ({ req, url }) => {
 on('GET', 'leads/export', async ({ req }) => {
   const user = await requireUser(req)
   const { rows } = await query(leadsQuery, [user.id, ''])
-  const cols = ['name', 'category', 'phone', 'website', 'email', 'address', 'city', 'opening_hours', 'social', 'lat', 'lng', 'score', 'captured_at']
+  const cols = ['name', 'category', 'phone', 'website', 'email', 'address', 'city', 'opening_hours', 'social', 'lat', 'lng', 'score', 'status', 'deal_cents', 'captured_at']
   const escCsv = v => {
     if (v && typeof v === 'object' && !(v instanceof Date)) v = Object.entries(v).map(([k, x]) => `${k}: ${x}`).join(' | ')
     // evita fórmulas no Excel, sem estragar telefones como +55 11 ...

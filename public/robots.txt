@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /api/
+Disallow: /redefinir-senha
+
+Sitemap: https://argus-amber-alpha.vercel.app/sitemap.xml

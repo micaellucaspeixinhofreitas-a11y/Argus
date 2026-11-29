@@ -1,7 +1,28 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import FadeContent from '../FadeContent'
-import { stats } from '../data'
+import { stats as fallbackStats } from '../data'
+import { api } from '../lib/api'
+
+// Números do plano pago lidos do servidor (mudam junto com o painel de administração).
+// Busca de 100 empresas = 450 créditos; de 20 = 150 (mesma tabela do servidor).
+function useStats() {
+  const [stats, setStats] = useState(fallbackStats)
+  useEffect(() => {
+    api('plans').then(({ plans }) => {
+      const paid = (plans || []).find(p => p.price_monthly_cents > 0)
+      if (!paid?.monthly_credits) return
+      const searches = Math.floor(paid.monthly_credits / 450)
+      setStats([
+        { value: searches, suffix: '', label: `Buscas por mês no plano ${paid.name}` },
+        { value: searches * 100, suffix: '', label: `Empresas por mês no plano ${paid.name}` },
+        { value: 150, suffix: '', label: 'Créditos por busca de 20 empresas' },
+        { value: 0, suffix: '', label: 'Créditos para capturar e exportar' },
+      ])
+    }).catch(() => {})
+  }, [])
+  return stats
+}
 
 function Counter({ value, suffix }) {
   const ref = useRef(null)
@@ -18,6 +39,7 @@ function Counter({ value, suffix }) {
 }
 
 export default function About() {
+  const stats = useStats()
   const root = useRef(null)
   useEffect(() => {
     const ctx = gsap.context(() => {

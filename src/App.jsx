@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Preloader from './components/Preloader'
-import Cursor from './components/Cursor'
-import LiquidEther from './components/LiquidEther'
 import Header from './sections/Header'
 import Hero from './sections/Hero'
 import Marquee from './sections/Marquee'
@@ -18,6 +16,9 @@ import Contact from './sections/Contact'
 import Footer from './sections/Footer'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// o fundo animado (WebGL) é baixado só depois que a página aparece, para o conteúdo chegar primeiro
+const LiquidEther = lazy(() => import('./components/LiquidEther'))
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -52,31 +53,32 @@ export default function App() {
   return (
     <>
       <Preloader onDone={done} />
-      <Cursor />
       <div className="progress" aria-hidden="true" />
       <div className="noise" aria-hidden="true" />
       {/* Fluido fixo atrás do site inteiro — anima sozinho, não reage ao mouse/toque */}
       <div className="ether-bg" aria-hidden="true">
-        <LiquidEther
-          colors={['#5227FF', '#FF9FFC', '#000000']}
-          mouseForce={20}
-          cursorSize={100}
-          persistence={0.75}
-          autoDemo
-          autoSpeed={0.5}
-          autoIntensity={2.2}
-          intensity={1}
-          viscosity={0}
-          resolution={0.25}
-          pressureSteps={12}
-          maxFps={30}
-          clickBurst
-          bounceEdges={false}
-          intro
-          lightMode={false}
-          interactive={false}
-          maxDevicePixelRatio={0.5}
-        />
+        {ready && <Suspense fallback={null}>
+          <LiquidEther
+            colors={['#5227FF', '#FF9FFC', '#000000']}
+            mouseForce={20}
+            cursorSize={100}
+            persistence={0.75}
+            autoDemo
+            autoSpeed={0.5}
+            autoIntensity={2.2}
+            intensity={1}
+            viscosity={0}
+            resolution={0.25}
+            pressureSteps={12}
+            maxFps={30}
+            clickBurst
+            bounceEdges={false}
+            intro
+            lightMode={false}
+            interactive={false}
+            maxDevicePixelRatio={0.5}
+          />
+        </Suspense>}
       </div>
       <Header />
       <main>

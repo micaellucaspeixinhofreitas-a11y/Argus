@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone, LuPencil } from 'react-icons/lu'
+import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone } from 'react-icons/lu'
 import { api, fmtInt, fmtDate, fmtDateTime } from '../lib/api'
 import { catLabel } from '../lib/category'
 import { useAuth } from '../lib/auth'
@@ -12,13 +12,8 @@ import SwipeRow from '../components/SwipeRow'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, WhatsappIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { toDraft } from './Saved'
+import { waLink } from '../lib/whatsapp'
 
-// WhatsApp exige o número com código do país (Brasil = 55 quando vier só DDD + número)
-const waLink = phone => {
-  let d = String(phone || '').replace(/\D/g, '').replace(/^0+/, '')
-  if (d.length === 10 || d.length === 11) d = '55' + d
-  return d.length >= 12 ? `https://wa.me/${d}` : null
-}
 // cores das linhas deslizáveis, no tom dos cartões da plataforma
 const SWIPE = { actionColor: '#e5484d', drawerColor: '#27272f', rowColor: '#141418', textColor: '#ededf0', height: 60, radius: 12, actionWidth: 84 }
 
@@ -28,48 +23,19 @@ const Num = props => (
     stagger={0.04} fade={0.3} gap={0} decimals={0} minDigits={1} motionBlur intro tabular {...props} />
 )
 
-// Cartão "Ganhos": valor que a pessoa informa (salvo na conta), mostrado com o Counter
-function Earnings({ cents, onSave }) {
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-  const start = e => {
-    e.stopPropagation()
-    setDraft(cents ? (cents / 100).toFixed(2).replace('.', ',') : '')
-    setErr('')
-    setEditing(true)
-  }
-  const save = async e => {
-    e.preventDefault()
-    const amount = Number(draft.replace(/\./g, '').replace(',', '.'))
-    if (!Number.isFinite(amount) || amount < 0) { setErr('Valor inválido'); return }
-    setBusy(true)
-    try { await onSave(amount); setEditing(false) } catch (x) { setErr(x.message) } finally { setBusy(false) }
-  }
+// Cartão "Ganhos": soma dos valores dos leads que viraram cliente (marcados na tela Leads)
+function Earnings({ earnings, onOpen }) {
+  const { cents = 0, clients = 0, open = 0 } = earnings || {}
   return (
     <div className="bk">
       <div className="bk__head"><img src="/icons/diamante.webp" alt="" width="34" height="34" /><span>Ganhos</span>
-        {!editing && <button type="button" className="bk__edit" onClick={start}><LuPencil aria-hidden="true" /> Editar</button>}
+        <button type="button" className="bk__edit" onClick={e => { e.stopPropagation(); onOpen() }}>Atualizar em Leads <LuChevronRight aria-hidden="true" /></button>
       </div>
-      {editing ? (
-        <form className="bk__form" onSubmit={save} onClick={e => e.stopPropagation()}>
-          <label className="bk__input"><span>R$</span>
-            <input autoFocus inputMode="decimal" value={draft} placeholder="0,00" aria-label="Ganhos em reais"
-              onChange={e => setDraft(e.target.value.replace(/[^\d.,]/g, ''))} onKeyDown={e => e.key === 'Escape' && setEditing(false)} />
-          </label>
-          <div className="bk__form-actions">
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(false)}>Cancelar</button>
-            <button className="btn btn--primary btn--sm" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button>
-          </div>
-          {err && <small className="bk__err">{err}</small>}
-        </form>
-      ) : (
-        <>
-          <strong className="bk__num"><Num value={cents / 100} prefix="R$ " decimals={2} /></strong>
-          <small className="bk__foot">Quanto você já faturou com os leads da Argus</small>
-        </>
-      )}
+      <strong className="bk__num"><Num value={cents / 100} prefix="R$ " decimals={2} /></strong>
+      <small className="bk__foot">
+        {clients ? `${fmtInt(clients)} lead(s) viraram cliente` : 'Marque em Leads quem virou cliente e o valor fechado'}
+        {open ? ` · ${fmtInt(open)} em negociação ou contatado(s)` : ''}
+      </small>
     </div>
   )
 }
@@ -153,11 +119,6 @@ export default function Dashboard() {
     api(`dashboard?dias=${days}`).then(setData).catch(e => setError(e.message))
   }, [days])
 
-  const saveEarnings = async amount => {
-    const r = await api('dashboard/earnings', { method: 'POST', body: { amount } })
-    setData(d => ({ ...d, earnings_cents: r.earnings_cents }))
-  }
-
   // ações das linhas deslizáveis
   const removeLead = async id => {
     setData(d => ({ ...d, recentLeads: d.recentLeads.filter(l => l.id !== id) }))
@@ -195,7 +156,7 @@ export default function Dashboard() {
   const bentoItems = [
     {
       id: 'earnings', colSpan: 2,
-      content: <Earnings cents={data.earnings_cents || 0} onSave={saveEarnings} />,
+      content: <Earnings earnings={data.earnings} onOpen={() => navigate('/app/leads')} />,
     },
     {
       id: 'runs',
@@ -414,7 +375,7 @@ export default function Dashboard() {
             <div className="swipe-list">
               <p className="swipe-hint">Arraste uma linha para o lado para ver as ações.</p>
               {data.recentLeads.map(l => {
-                const wa = waLink(l.phone)
+                const wa = waLink(l.phone, user?.wa_template, l.name)
                 return (
                   <SwipeRow
                     key={l.id}

@@ -383,12 +383,6 @@ a.activity__num { color: var(--acc-2); }
 .bk--cta p { margin: 0; font-size: 13.5px; color: rgba(244, 244, 245, .6); line-height: 1.5; }
 .bk__edit { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 99px; background: rgba(255, 255, 255, .04); color: #c4b5fd; font: inherit; font-size: 12px; cursor: pointer; transition: background .2s; }
 .bk__edit:hover { background: rgba(139, 92, 246, .18); }
-.bk__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: auto; min-width: 0; }
-.bk__input { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; border-radius: 12px; border: 1px solid rgba(139, 92, 246, .5); background: rgba(0, 0, 0, .3); font-size: 20px; font-weight: 600; color: rgba(244, 244, 245, .6); }
-.bk__input input { flex: 1; min-width: 0; width: 100%; height: auto; padding: 0; border: 0 !important; outline: 0; box-shadow: none !important; background: none !important; color: #f4f4f5; font: inherit; font-variant-numeric: tabular-nums; }
-.bk__form-actions { display: flex; gap: 8px; }
-.bk__form-actions .btn { flex: 1; min-width: 0; justify-content: center; }
-.bk__err { color: #f87171; font-size: 12px; }
 .bk__link { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 500; color: #c4b5fd; }
 @media (max-width: 700px) {
   .bk__num { font-size: 30px; }
@@ -803,3 +797,27 @@ button.topbar__avatar:hover, button.topbar__avatar[aria-expanded="true"] { trans
   .sb-scrim.is-open { opacity: 1; pointer-events: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .sb, .sb-scrim, .app .app__content.pf-main { transition: none; } }
+
+/* ---------- leads: situação, filtros e mensagem do WhatsApp ---------- */
+.leads__acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; justify-content: flex-end; }
+.status-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.status-chips button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--b1); background: var(--s1); color: var(--t2); font: 500 13px var(--ui); cursor: pointer; }
+.status-chips button b { font-weight: 600; color: var(--t3); font-variant-numeric: tabular-nums; }
+.status-chips button:hover { border-color: var(--b2); color: var(--t1); }
+.status-chips button.is-on { border-color: rgba(167, 139, 250, .55); background: var(--acc-soft); color: #fff; }
+.status-chips button.is-on b { color: var(--acc-2); }
+.lead-status { display: grid; gap: 6px; min-width: 140px; }
+.lead-status__sel { height: 32px; padding: 0 28px 0 10px; border-radius: 8px; border: 1px solid var(--b2); background: var(--s2); color: var(--t1); font: 500 13px var(--ui); cursor: pointer; }
+.lead-status__sel.is-contatado { border-color: rgba(96, 165, 250, .5); color: #bfdbfe; }
+.lead-status__sel.is-negociando { border-color: rgba(251, 191, 36, .5); color: #fde68a; }
+.lead-status__sel.is-cliente { border-color: rgba(52, 211, 153, .55); color: #a7f3d0; background: rgba(52, 211, 153, .08); }
+.lead-status__sel.is-perdido { color: var(--t3); }
+.lead-status__deal { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, .35); background: rgba(0, 0, 0, .25); font-size: 13px; color: var(--t3); }
+.lead-status__deal input { flex: 1; min-width: 0; width: 80px; border: 0; outline: 0; background: none; color: var(--t1); font: 500 13px var(--ui); font-variant-numeric: tabular-nums; }
+.wa-tpl { width: min(460px, 100%); padding: 14px; display: grid; gap: 8px; text-align: left; }
+.wa-tpl__head { display: flex; align-items: center; justify-content: space-between; }
+.wa-tpl__x { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--t2); font-size: 20px; cursor: pointer; }
+.wa-tpl__x:hover { background: var(--s3); color: var(--t1); }
+.wa-tpl textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--b2); background: var(--s2); color: var(--t1); font: 14px/1.5 var(--ui); resize: vertical; }
+.wa-tpl code { font-size: 12px; color: var(--acc-2); }
+.wa-tpl__acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

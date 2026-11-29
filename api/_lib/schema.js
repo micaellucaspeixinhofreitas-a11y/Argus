@@ -210,6 +210,12 @@ alter table users add column if not exists accepted_terms_at timestamptz;
 alter table users add column if not exists google_sub text;
 -- Ganhos informados pelo próprio usuário no Dashboard (em centavos)
 alter table users add column if not exists earnings_cents bigint not null default 0;
+-- Funil do lead: situação e valor fechado (os Ganhos do Dashboard somam os leads que viraram cliente)
+alter table leads add column if not exists status text not null default 'novo';
+alter table leads add column if not exists deal_cents bigint;
+alter table leads add column if not exists status_at timestamptz;
+-- Mensagem padrão do WhatsApp ({empresa} vira o nome do lead)
+alter table users add column if not exists wa_template text;
 create unique index if not exists users_google_sub_idx on users(google_sub) where google_sub is not null;
 
 create table if not exists operations_log (
