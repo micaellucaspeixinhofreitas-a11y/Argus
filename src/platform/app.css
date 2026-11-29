@@ -798,7 +798,7 @@ button.topbar__avatar:hover, button.topbar__avatar[aria-expanded="true"] { trans
 }
 @media (prefers-reduced-motion: reduce) { .sb, .sb-scrim, .app .app__content.pf-main { transition: none; } }
 
-/* ---------- leads: situação, filtros e mensagem do WhatsApp ---------- */
+/* ---------- leads: situação e filtros ---------- */
 .leads__acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; justify-content: flex-end; }
 .status-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .status-chips button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--b1); background: var(--s1); color: var(--t2); font: 500 13px var(--ui); cursor: pointer; }
@@ -814,10 +814,3 @@ button.topbar__avatar:hover, button.topbar__avatar[aria-expanded="true"] { trans
 .lead-status__sel.is-perdido { color: var(--t3); }
 .lead-status__deal { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, .35); background: rgba(0, 0, 0, .25); font-size: 13px; color: var(--t3); }
 .lead-status__deal input { flex: 1; min-width: 0; width: 80px; border: 0; outline: 0; background: none; color: var(--t1); font: 500 13px var(--ui); font-variant-numeric: tabular-nums; }
-.wa-tpl { width: min(460px, 100%); padding: 14px; display: grid; gap: 8px; text-align: left; }
-.wa-tpl__head { display: flex; align-items: center; justify-content: space-between; }
-.wa-tpl__x { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--t2); font-size: 20px; cursor: pointer; }
-.wa-tpl__x:hover { background: var(--s3); color: var(--t1); }
-.wa-tpl textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--b2); background: var(--s2); color: var(--t1); font: 14px/1.5 var(--ui); resize: vertical; }
-.wa-tpl code { font-size: 12px; color: var(--acc-2); }
-.wa-tpl__acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
