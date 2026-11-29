@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { LuRadar, LuUsers, LuBookmark, LuCoins, LuCrown, LuShield, LuLogOut, LuHouse, LuLayoutDashboard } from 'react-icons/lu'
-import Dock from '../components/Dock'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { LuCrown, LuMenu } from 'react-icons/lu'
 import { useAuth } from '../lib/auth'
 import { useSite } from '../lib/site'
 import Maintenance from '../pages/Maintenance'
@@ -17,6 +16,7 @@ import Credits from './Credits'
 import Subscription from './Subscription'
 import Admin from './Admin'
 import Account from './Account'
+import Sidebar from './Sidebar'
 import './platform.css'
 import './app.css'
 
@@ -63,70 +63,6 @@ function ProspectProvider({ children }) {
   )
 }
 
-// Dock de navegação da plataforma (fixa na parte de baixo)
-function PlatformDock() {
-  const { user, credits, logout } = useAuth()
-  const { setConfig, setResult } = useProspect()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const at = path => (path === '/app' ? pathname === '/app' || pathname === '/app/' : pathname.startsWith(path))
-  // transição suave entre páginas nos navegadores que suportam (View Transitions)
-  const go = path => () => navigate(path, { viewTransition: true })
-
-  const items = [
-    { icon: <LuLayoutDashboard />, label: 'Dashboard', active: at('/app'), onClick: go('/app') },
-    {
-      icon: <LuRadar />, label: 'Prospectar', active: at('/app/prospectar'), onClick: go('/app/prospectar'),
-      menu: [
-        { label: 'Nova prospecção', onClick: () => { setConfig(emptyConfig()); setResult(null); navigate('/app/prospectar') } },
-        { label: 'Abrir buscas salvas', onClick: go('/app/buscas') },
-      ],
-    },
-    {
-      icon: <LuUsers />, label: 'Leads', active: at('/app/leads'), onClick: go('/app/leads'),
-      menu: [
-        { label: 'Ver leads capturados', onClick: go('/app/leads') },
-        { separator: true },
-        { label: 'Exportar CSV', onClick: () => { window.location.href = '/api/leads/export' } },
-      ],
-    },
-    { icon: <LuBookmark />, label: 'Buscas salvas', active: at('/app/buscas'), onClick: go('/app/buscas') },
-    {
-      icon: <LuCoins />, label: credits ? `Créditos · ${fmtInt(credits.available)} disponíveis` : 'Créditos',
-      active: at('/app/creditos'), onClick: go('/app/creditos'),
-      badge: credits && credits.can_search === false && !user?.is_admin ? '!' : undefined,
-    },
-    ...(user.is_admin ? [{ icon: <LuShield />, label: 'Admin', active: at('/app/admin'), onClick: go('/app/admin') }] : []),
-    { separator: true },
-    { icon: <LuHouse />, label: 'Página inicial', onClick: go('/') },
-    { icon: <LuLogOut />, label: 'Sair', onClick: async () => { await logout(); navigate('/') } },
-  ]
-
-  return (
-    <div className="pf-dock">
-      <Dock
-        items={items}
-        baseItemSize={50}
-        magnification={70}
-        panelHeight={68}
-        accentColor="#8b5cf6"
-        badgeColor="#f472b6"
-        position="bottom"
-        distance={200}
-        gap={10}
-        roundness={0.5}
-        bounce
-        autoHide={false}
-        tiles
-        showLabels
-        showIndicators
-        showBadges
-        spring={{ mass: 0.1, stiffness: 220, damping: 4 }}
-      />
-    </div>
-  )
-}
-
 const TITLES = [
   ['/app/prospectar', 'Prospectar'],
   ['/app/leads', 'Leads'], ['/app/buscas', 'Buscas salvas'], ['/app/creditos', 'Créditos'],
@@ -134,13 +70,14 @@ const TITLES = [
 ]
 
 // Cabeçalho da plataforma: marca, página atual, plano, créditos e conta
-function TopBar() {
+function TopBar({ onMenu }) {
   const { user, credits, pro } = useAuth()
   const { pathname } = useLocation()
   const title = TITLES.find(([p]) => pathname.startsWith(p))?.[1] || 'Dashboard'
   return (
     <header className="topbar">
       <div className="topbar__inner">
+        <button type="button" className="topbar__menu" onClick={onMenu} aria-label="Abrir menu"><LuMenu /></button>
         <NavLink to="/" className="topbar__logo" aria-label="Argus — página inicial">
           <img src="/argus-white.webp" alt="Argus" width="1400" height="423" />
         </NavLink>
@@ -176,6 +113,8 @@ export default function Platform() {
   const { user, loading } = useAuth()
   const { status: site } = useSite()
   const { search, pathname } = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
   if (loading) return <div className="page-loading"><span className="spinner" /> Carregando…</div>
   if (!user) return <Navigate to="/entrar" replace />
   if (site?.maintenance?.enabled && !user.is_admin) return <Maintenance />
@@ -192,7 +131,8 @@ export default function Platform() {
           </div>
         )}
         <AnnouncementBar />
-        <TopBar />
+        <TopBar onMenu={() => setMenuOpen(true)} />
+        <Sidebar open={menuOpen} onClose={closeMenu} />
         <main className="pf-main app__content">
           <div key={pathname} className="route-anim">
           <Routes>
@@ -209,7 +149,6 @@ export default function Platform() {
           </Routes>
           </div>
         </main>
-        <PlatformDock />
       </div>
     </ProspectProvider>
   )
