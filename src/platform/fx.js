@@ -44,7 +44,7 @@ export function initFx(root = document) {
   // ondinha no clique
   const onDown = e => {
     if (calm()) return
-    const btn = e.target.closest?.('.app .btn, .app .btn-mini, .app .chip')
+    const btn = e.target.closest?.('.app .btn, .app .btn-mini, .app .chip, .sb__new')
     if (!btn || btn.disabled) return
     const r = btn.getBoundingClientRect()
     const size = Math.max(r.width, r.height) * 2
@@ -53,6 +53,8 @@ export function initFx(root = document) {
     dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`
     btn.appendChild(dot)
     setTimeout(() => dot.remove(), 650)
+    // faíscas saindo do ponto do clique nos botões principais
+    if (btn.matches('.btn--primary, .sb__new')) sparks(e.clientX, e.clientY)
   }
 
   // pílulas: reposiciona quando a classe ativa muda, quando entra conteúdo novo e no redimensionamento
@@ -79,6 +81,20 @@ export function initFx(root = document) {
     root.removeEventListener('pointermove', onMove)
     root.removeEventListener('pointerdown', onDown)
     window.removeEventListener('resize', onResize)
+  }
+}
+
+// Faíscas curtas no clique (8 partículas, somem em 0,6 s)
+function sparks(x, y) {
+  const colors = ['#c4b5fd', '#a78bfa', '#ffffff', '#f0abfc']
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('i')
+    const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.5
+    const dist = 26 + Math.random() * 26
+    p.className = 'fx-spark'
+    p.style.cssText = `left:${x}px;top:${y}px;--c:${colors[i % colors.length]};--dx:${Math.cos(ang) * dist}px;--dy:${Math.sin(ang) * dist}px;--r:${Math.random() * 360}deg`
+    document.body.appendChild(p)
+    setTimeout(() => p.remove(), 650)
   }
 }
 

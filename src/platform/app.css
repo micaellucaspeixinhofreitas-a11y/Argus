@@ -874,3 +874,47 @@ a.activity__num { color: var(--acc-2); }
   .ax-tab__row strong { font-size: 20px; }
 }
 .app .dash__chart { overflow: hidden; }
+
+/* =====================================================================
+   Botões dinâmicos: mola ao passar o mouse e ao clicar, ícones que reagem
+   à função do botão e faíscas no clique dos botões principais
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .app { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+  .app .btn, .app .btn-mini, .sb__new, .app .chip, .app .topbar__plan, .app .topbar__credits, .bk__edit, .status-chips button, .app .seg-tabs button, .app .period-toggle button {
+    transition: transform .38s var(--spring), box-shadow .3s ease, background-color .2s, border-color .2s, color .2s;
+    will-change: transform;
+  }
+  /* sobe ao passar o mouse */
+  .app .btn:hover:not(:disabled), .sb__new:hover, .app .topbar__plan:hover, .app .topbar__credits:hover { transform: translateY(-2px); }
+  .app .btn-mini:hover:not(:disabled), .bk__edit:hover, .status-chips button:hover, .app .chip:hover:not(:disabled) { transform: translateY(-1px); }
+  /* afunda ao clicar e volta com quique */
+  .app .btn:active:not(:disabled), .sb__new:active, .app .btn-mini:active:not(:disabled), .app .chip:active:not(:disabled),
+  .app .topbar__plan:active, .bk__edit:active, .status-chips button:active, .app .seg-tabs button:active, .app .period-toggle button:active {
+    transform: translateY(1px) scale(.94); transition-duration: .08s;
+  }
+  /* brilho pulsando nos principais enquanto o mouse está em cima */
+  .app .btn.btn--primary:hover:not(:disabled), .sb .sb__new:hover { animation: btn-glow 1.6s ease-in-out infinite; }
+  @keyframes btn-glow {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -3px 9px rgba(20, 6, 50, .6), 0 12px 32px -10px rgba(139, 92, 246, .8); }
+    50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -3px 9px rgba(20, 6, 50, .6), 0 16px 46px -8px rgba(167, 139, 250, 1), 0 0 0 4px rgba(139, 92, 246, .14); }
+  }
+  /* ícones dentro dos botões */
+  .app .btn svg, .app .btn-mini svg, .sb__new svg, .bk__edit svg, .sb__ic, .app .topbar__plan svg { transition: transform .45s var(--spring); }
+  .app .btn:hover:not(:disabled) svg, .app .btn-mini:hover:not(:disabled) svg, .bk__edit:hover svg { transform: translateX(2px) scale(1.14); }
+  .sb__new:hover svg, .app .btn--shine:hover svg { transform: rotate(90deg) scale(1.2); }               /* "+" gira */
+  .app a[download]:hover svg { animation: icon-drop .7s var(--spring); transform: none; }             /* download desce */
+  .app .btn-mini--danger:hover:not(:disabled) svg, .app .btn--danger:hover:not(:disabled) svg { animation: icon-wiggle .5s ease; transform: none; } /* lixo balança */
+  .app .topbar__plan:hover svg { transform: translateY(-2px) rotate(-12deg) scale(1.15); }            /* coroa levanta */
+  @keyframes icon-drop { 0% { transform: translateY(0); } 40% { transform: translateY(4px); } 70% { transform: translateY(-1px); } 100% { transform: translateY(0); } }
+  @keyframes icon-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+  /* menu lateral: ícone pula e o texto desliza */
+  .sb__link .sb__txt { transition: transform .35s var(--spring); }
+  .sb__link:hover .sb__ic { transform: scale(1.2) rotate(-8deg); }
+  .sb__link:hover .sb__txt { transform: translateX(3px); }
+  .sb__link:active .sb__ic { transform: scale(.85); transition-duration: .08s; }
+  /* faíscas do clique */
+  .fx-spark { position: fixed; z-index: 3000; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 2px; pointer-events: none;
+    background: var(--c, #c4b5fd); box-shadow: 0 0 8px var(--c, #c4b5fd); animation: fx-spark .6s cubic-bezier(.16, 1, .3, 1) forwards; }
+  @keyframes fx-spark { from { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2) rotate(var(--r)); opacity: 0; } }
+}
