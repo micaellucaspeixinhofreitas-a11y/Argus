@@ -51,9 +51,10 @@ export default function Prospect() {
   const price = (tiers.find(t => t.max === qty) || {}).cost || 0
   const short = credits && !user?.is_admin ? credits.available < price : false
   // quantidade que o saldo não cobre: escolhe sozinha a maior que cabe
+  // (no plano grátis, a menor: o teste é de 2 buscas de 20 empresas)
   useEffect(() => {
     if (!short || user?.is_admin) return
-    const fit = [...tiers].reverse().find(t => t.cost <= credits.available)
+    const fit = pro ? [...tiers].reverse().find(t => t.cost <= credits.available) : tiers.find(t => t.cost <= credits.available)
     if (fit && fit.max !== qty) update({ maxResults: fit.max })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [short, credits?.available])

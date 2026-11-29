@@ -79,7 +79,7 @@ export default function Subscription() {
         <div>
           <small>Plano em uso</small>
           <strong>{current.name}</strong>
-          <span className="muted">{fmtInt(current.monthly_credits)} créditos/mês · até {fmtInt(current.daily_limit)} buscas/dia</span>
+          <span className="muted">{fmtInt(current.monthly_credits)} créditos/mês · até {fmtInt(current.daily_limit)} {current.daily_limit === 1 ? 'busca' : 'buscas'}/dia</span>
         </div>
         {latest && (
           <div>
