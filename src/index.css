@@ -17,6 +17,7 @@
   --font: 'Space Grotesk', system-ui, sans-serif;
   --display: 'Unbounded', 'Space Grotesk', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --serif: 'Source Serif 4', Georgia, serif;   /* leitura longa (Termos e Privacidade) */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
@@ -521,9 +522,9 @@ main, .footer { position: relative; z-index: 1; }
 .legal__glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(139,92,246,.22), transparent 70%); pointer-events: none; }
 .legal__wrap { position: relative; width: min(820px, 100%); margin: 0 auto; display: grid; gap: 28px; }
 .legal__brand img { display: block; width: 150px; height: auto; }
-.legal__doc { padding: clamp(24px, 5vw, 48px); line-height: 1.7; color: #d4d2dc; }
+.legal__doc { padding: clamp(24px, 5vw, 48px); line-height: 1.75; color: #d4d2dc; font-family: var(--serif); font-size: 17.5px; }
 .legal__doc h1 { font-family: var(--display); font-size: clamp(28px, 5vw, 40px); color: #fff; margin: 0 0 6px; }
-.legal__doc h2 { font-size: 19px; color: #fff; margin: 32px 0 8px; }
+.legal__doc h2 { font-family: var(--font); font-weight: 600; font-size: 20px; letter-spacing: -.01em; color: #fff; margin: 34px 0 8px; }
 .legal__doc ul { padding-left: 20px; display: grid; gap: 6px; }
 .legal__doc a { color: var(--purple-3); text-decoration: underline; text-underline-offset: 3px; }
 .legal__doc code { font-family: var(--mono); font-size: .9em; color: #ddd6fe; }

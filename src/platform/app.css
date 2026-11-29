@@ -814,3 +814,33 @@ button.topbar__avatar:hover, button.topbar__avatar[aria-expanded="true"] { trans
 .lead-status__sel.is-perdido { color: var(--t3); }
 .lead-status__deal { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, .35); background: rgba(0, 0, 0, .25); font-size: 13px; color: var(--t3); }
 .lead-status__deal input { flex: 1; min-width: 0; width: 80px; border: 0; outline: 0; background: none; color: var(--t1); font: 500 13px var(--ui); font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   Tipografia por situação (plataforma)
+   - Títulos de tela e de cartão: Space Grotesk (liga à marca, sem pesar)
+   - Números e métricas: Space Grotesk com algarismos de mesma largura
+   - Texto, formulários, botões e tabelas: Inter (legibilidade em tamanho pequeno)
+   - Rótulos, cabeçalhos de tabela, datas e códigos: JetBrains Mono
+   ===================================================================== */
+.app { --head: 'Space Grotesk', var(--ui); --num: 'Space Grotesk', var(--ui); --code: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* títulos */
+.app .page h1, .app h2, .app h3, .app .radar__title, .app .pro-lock h2, .app .plan-card h3, .app .dash__card-head h2, .app .sec-grid h3,
+.app .es .es__title, .bk--cta h3 { font-family: var(--head); letter-spacing: -.02em; }
+.app .page h1 { font-weight: 600; font-size: 26px; letter-spacing: -.03em; }
+
+/* números e métricas */
+.bk__num, .app .stat-card strong, .app .radar-card strong, .app .plan-card__price, .app .pay__amount strong, .topbar__num, .sb__extra,
+.app .bars__tick span, .lead-status__deal input, .status-chips button b {
+  font-family: var(--num); font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1;
+}
+
+/* rótulos e metadados */
+.app .table thead th { font-family: var(--code); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--t3); }
+.sb__title { font-family: var(--code); font-weight: 500; letter-spacing: .1em; }
+.app .stat-card small, .app .radar-card small, .app .step__n, .app .sub-status small,
+.app td[data-label="Capturado em"], .app .bars__x, .app .eyebrow { font-family: var(--code); }
+.app .stat-card small, .app .radar-card small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--t3); }
+.app td[data-label="Capturado em"] { font-size: 12px; color: var(--t2); white-space: nowrap; }
+.app .table--cards td[data-label="Empresa"] { min-width: 190px; }
+.app .coupon__row input, .app .pay code, .app .pay__ref { font-family: var(--code); }
