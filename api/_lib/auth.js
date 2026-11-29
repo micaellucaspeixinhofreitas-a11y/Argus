@@ -71,7 +71,7 @@ export const clearCookie = () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Ma
 export async function currentUser(req) {
   const payload = unsign(parseCookies(req)[COOKIE])
   if (!payload) return null
-  const { rows } = await query('select id, email, name, is_admin, created_at, session_version from users where id = $1', [payload.uid])
+  const { rows } = await query('select id, email, name, is_admin, created_at, session_version, wa_template from users where id = $1', [payload.uid])
   const user = rows[0]
   if (!user || (payload.sv || 0) !== user.session_version) return null
   delete user.session_version

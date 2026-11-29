@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { LuDownload, LuSearch, LuPhone, LuMail, LuMapPin } from 'react-icons/lu'
+import { LuDownload, LuSearch, LuPhone, LuMail, LuMapPin, LuMessageCircle } from 'react-icons/lu'
 import { api, fmtDateTime, fmtInt } from '../lib/api'
-import { waLink } from '../lib/whatsapp'
+import { useAuth } from '../lib/auth'
+import { waLink, DEFAULT_WA } from '../lib/whatsapp'
 import { catLabel } from '../lib/category'
 import { ListSkeleton } from './Skeleton'
 import EmptyState from './EmptyState'
@@ -41,12 +42,39 @@ function StatusCell({ lead, onChange }) {
   )
 }
 
+// mensagem padrão que abre no WhatsApp ({empresa} vira o nome do lead)
+function WhatsAppTemplate() {
+  const { user, refresh } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState(user?.wa_template || DEFAULT_WA)
+  const [state, setState] = useState('')
+  const save = async () => {
+    setState('saving')
+    try { await api('account/whatsapp', { method: 'POST', body: { template: text } }); await refresh(); setState('saved'); setTimeout(() => setState(''), 1800) }
+    catch (e) { setState(e.message) }
+  }
+  if (!open) return <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(true)}><LuMessageCircle /> Mensagem do WhatsApp</button>
+  return (
+    <div className="card wa-tpl">
+      <div className="wa-tpl__head"><strong>Mensagem padrão do WhatsApp</strong><button type="button" className="wa-tpl__x" onClick={() => setOpen(false)} aria-label="Fechar">×</button></div>
+      <p className="muted small">Abre pronta quando você clica em WhatsApp num lead. Use <code>{'{empresa}'}</code> para o nome da empresa.</p>
+      <textarea rows={3} maxLength={600} value={text} onChange={e => setText(e.target.value)} aria-label="Mensagem padrão do WhatsApp" />
+      <div className="wa-tpl__acts">
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setText(DEFAULT_WA)}>Usar a sugestão</button>
+        <button type="button" className="btn btn--primary btn--sm" onClick={save} disabled={state === 'saving'}>{state === 'saving' ? 'Salvando…' : state === 'saved' ? 'Salvo ✓' : 'Salvar mensagem'}</button>
+      </div>
+      {state && !['saving', 'saved'].includes(state) && <p className="form-error">{state}</p>}
+    </div>
+  )
+}
+
 export default function Leads() {
   const [q, setQ] = useState('')
   const [leads, setLeads] = useState(null)
   const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('todos')
+  const { user } = useAuth()
   const navigate = useNavigate()
   const { setConfig, setResult } = useProspect()
   const newProspect = () => { setConfig(emptyConfig()); setResult(null); navigate('/app/prospectar') }
@@ -75,6 +103,7 @@ export default function Leads() {
           <p className="muted">Empresas que você capturou nos mapeamentos, com os contatos encontrados.</p>
         </div>
         <div className="leads__acts">
+          <WhatsAppTemplate />
           <a className="btn btn--ghost btn--sm" href="/api/leads/export" download><LuDownload /> Exportar CSV</a>
         </div>
       </header>
@@ -116,7 +145,7 @@ export default function Leads() {
                     <td data-label="Situação"><StatusCell lead={l} onChange={setStatus} /></td>
                     <td className="contacts" data-label="Contato">
                       {l.phone && <a href={`tel:${l.phone}`}><LuPhone /> {l.phone}</a>}
-                      {l.phone && waLink(l.phone) && <a href={waLink(l.phone)} target="_blank" rel="noreferrer" onClick={() => (l.status || 'novo') === 'novo' && setStatus(l, 'contatado', null)}>WhatsApp</a>}
+                      {l.phone && waLink(l.phone) && <a href={waLink(l.phone, user?.wa_template, l.name)} target="_blank" rel="noreferrer" onClick={() => (l.status || 'novo') === 'novo' && setStatus(l, 'contatado', null)}>WhatsApp</a>}
                       {l.email && <a href={`mailto:${l.email}`}><LuMail /> {l.email}</a>}
                       {l.website
                         ? <a href={l.website.startsWith('http') ? l.website : `https://${l.website}`} target="_blank" rel="noreferrer"><img className="ic3d-sm" src="/icons/corrente.webp" alt="" width="16" height="16" /> site</a>

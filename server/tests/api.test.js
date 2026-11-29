@@ -148,6 +148,8 @@ try {
   r = await api('POST', 'leads/status', { id: leadId, status: 'negociando', deal: 99 }); assert.equal(r.data.lead.deal_cents, null, 'valor só vale para cliente')
   r = await api('POST', 'leads/status', { id: leadId, status: 'cliente', deal: 1234.56 }); assert.equal(r.data.lead.deal_cents, 123456)
   r = await api('GET', 'dashboard?dias=7'); assert.equal(r.data.earnings.cents, 123456); assert.equal(r.data.earnings.clients, 1)
+  r = await api('POST', 'account/whatsapp', { template: 'Olá, {empresa}!' }); assert.equal(r.data.wa_template, 'Olá, {empresa}!')
+  r = await api('GET', 'auth/me'); assert.equal(r.data.user.wa_template, 'Olá, {empresa}!')
   r = await api('GET', 'dashboard?dias=7')
   assert.equal(r.status, 200); assert.equal(r.data.series.length, 7); assert.ok(r.data.totals.leads >= 1); assert.ok(r.data.totals.runs >= 1)
   assert.ok(r.data.recentLeads.length >= 1 && r.data.segments.find(x => x.label === 'dentistas'))

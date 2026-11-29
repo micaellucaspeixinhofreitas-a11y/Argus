@@ -375,7 +375,7 @@ export default function Dashboard() {
             <div className="swipe-list">
               <p className="swipe-hint">Arraste uma linha para o lado para ver as ações.</p>
               {data.recentLeads.map(l => {
-                const wa = waLink(l.phone)
+                const wa = waLink(l.phone, user?.wa_template, l.name)
                 return (
                   <SwipeRow
                     key={l.id}

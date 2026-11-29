@@ -533,6 +533,14 @@ on('POST', 'leads/status', async ({ req, body }) => {
   return { lead: { ...rows[0], deal_cents: rows[0].deal_cents == null ? null : Number(rows[0].deal_cents) } }
 })
 
+// mensagem padrão do WhatsApp
+on('POST', 'account/whatsapp', async ({ req, body }) => {
+  const user = await requireUser(req)
+  const template = str(body.template, 600)
+  await query('update users set wa_template = $2 where id = $1', [user.id, template || null])
+  return { wa_template: template || null }
+})
+
 // excluir um lead (a empresa continua como "já recebida": não é cobrada de novo numa busca)
 on('DELETE', 'leads', async ({ req, url }) => {
   const user = await requireUser(req)
