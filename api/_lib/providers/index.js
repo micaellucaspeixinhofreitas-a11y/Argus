@@ -45,6 +45,12 @@ const hybrid = {
       throw err
     }
     const places = settled.flatMap(s => (s.status === 'fulfilled' ? s.value : []))
+    // nada veio e alguma fonte falhou: é falha da fonte, não "região sem empresas"
+    if (!places.length && Object.keys(errors).length) {
+      const err = new Error(Object.entries(errors).map(([k, v]) => `${k}: ${v}`).join(' | '))
+      err.sourceErrors = errors
+      throw err
+    }
     places.sourceErrors = errors
     return places
   },

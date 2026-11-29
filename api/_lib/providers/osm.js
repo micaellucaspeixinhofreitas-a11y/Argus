@@ -4,11 +4,14 @@
 
 const UA = 'ArgusProspeccao/1.0 (plataforma de prospeccao geolocalizada)'
 const NOMINATIM = 'https://nominatim.openstreetmap.org'
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+// servidores públicos do Overpass: consultados ao mesmo tempo, vale o primeiro que responder
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 
-async function fetchJson(url, options = {}, timeoutMs = 20000) {
+async function fetchJson(url, options = {}, timeoutMs = 20000, outer = null) {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  const stop = () => ctrl.abort()
+  outer?.addEventListener('abort', stop)
   try {
     const res = await fetch(url, {
       ...options,
@@ -23,6 +26,7 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
     return await res.json()
   } finally {
     clearTimeout(timer)
+    outer?.removeEventListener('abort', stop)
   }
 }
 
@@ -60,28 +64,31 @@ export async function searchPlaces({ areas, segments, allBusiness, limit = 2500,
       for (const f of filters) parts.push(`nwr${selector(f, seg.keyword)}${around};`)
     }
   }
-  const started = Date.now()
   const serverTimeout = Math.max(5, Math.floor(deadlineMs / 1000) - 3)
   const ql = `[out:json][timeout:${serverTimeout}];(${parts.join('')});out center tags ${limit};`
-  let lastErr
-  for (const endpoint of OVERPASS) {
-    const left = deadlineMs - (Date.now() - started)
-    if (left < 4000) break
-    try {
-      const data = await fetchJson(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `data=${encodeURIComponent(ql)}`,
-      }, left)
-      if (data.remark && /error|timed out|timeout/i.test(data.remark) && !(data.elements || []).length) {
-        throw new Error(`OpenStreetMap: ${data.remark.slice(0, 120)}`)
-      }
-      return (data.elements || []).map(normalizePlace).filter(Boolean)
-    } catch (err) {
-      lastErr = err
+  // todos os servidores ao mesmo tempo: o primeiro que responder vence e os outros são cancelados
+  const race = new AbortController()
+  const ask = async endpoint => {
+    const data = await fetchJson(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `data=${encodeURIComponent(ql)}`,
+    }, deadlineMs, race.signal)
+    if (data.remark && /error|timed out|timeout/i.test(data.remark) && !(data.elements || []).length) {
+      throw new Error(`OpenStreetMap: ${data.remark.slice(0, 120)}`)
     }
+    return data
   }
-  throw lastErr || new Error('OpenStreetMap: tempo esgotado')
+  try {
+    const data = await Promise.any(OVERPASS.map(ask))
+    return (data.elements || []).map(normalizePlace).filter(Boolean)
+  } catch (err) {
+    const reasons = err.errors || [err]
+    const msg = reasons.map(e => (e.name === 'AbortError' ? 'tempo esgotado' : e.message)).find(m => m && m !== 'tempo esgotado')
+    throw new Error(msg || 'OpenStreetMap: tempo esgotado')
+  } finally {
+    race.abort()
+  }
 }
 
 const first = (...v) => v.find(x => x && String(x).trim()) || null

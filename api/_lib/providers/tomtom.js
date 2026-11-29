@@ -45,7 +45,8 @@ export async function searchPlaces({ areas, segments, country, limit = 2500 }) {
       lon: area.lng.toFixed(6),
       radius: String(Math.round(Math.min(area.radius_m, 50000))),
       limit: '100',
-      ...(country ? { countrySet: country } : {}),
+      // a área (centro + raio) já define a região; o país do formulário não filtra a busca,
+      // senão uma área marcada fora do país escolhido voltaria vazia
     }
     const jobs = segments.length
       ? segments.flatMap(seg => {
@@ -67,6 +68,12 @@ export async function searchPlaces({ areas, segments, country, limit = 2500 }) {
         }
         const results = data.results || []
         out.push(...results)
+        // categoria sem nenhum resultado (nome que a TomTom não reconhece): tenta pelo nome do estabelecimento
+        if (page === 0 && !results.length && job.path.startsWith('categorySearch/') && budget > 0) {
+          budget--
+          const byName = await get(job.path.replace('categorySearch/', 'poiSearch/'), base).catch(() => null)
+          out.push(...(byName?.results || []))
+        }
         if (results.length < 100) break
       }
     }
