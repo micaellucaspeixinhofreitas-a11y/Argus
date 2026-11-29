@@ -5,9 +5,9 @@ export default function AuthBackground() {
   return (
     <div className="auth__bg" aria-hidden="true" style={{ width: '100%', position: 'absolute' }}>
       <AcidSquares
-        color="#170f11"
-        accentColor="#9f030e"
-        secondaryColor="#9f030e"
+        color="#120f17"
+        accentColor="#5b059d"
+        secondaryColor="#5b059d"
         tileSize={1}
         gap={0.12}
         roundness={0.25}

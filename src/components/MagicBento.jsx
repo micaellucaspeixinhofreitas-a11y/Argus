@@ -20,11 +20,11 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 
 const THEMES = {
   dark: {
-    '--mb-surface': 'linear-gradient(180deg, #20181b 0%, #161113 100%)',
+    '--mb-surface': 'linear-gradient(180deg, #1a1820 0%, #121116 100%)',
     '--mb-edge': 'rgba(255, 255, 255, 0.07)',
     '--mb-highlight': 'rgba(255, 255, 255, 0.06)',
     '--mb-shadow': '0 24px 48px -28px rgba(0, 0, 0, 0.85), 0 8px 18px -12px rgba(0, 0, 0, 0.6)',
-    '--mb-tile': 'linear-gradient(180deg, #3a3644 0%, #2f2428 100%)',
+    '--mb-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
     '--mb-tile-edge': 'rgba(255, 255, 255, 0.07)',
     '--mb-tile-highlight': 'rgba(255, 255, 255, 0.12)',
     '--mb-tile-shadow': '0 4px 10px -4px rgba(0, 0, 0, 0.7)',
@@ -35,9 +35,9 @@ const THEMES = {
     '--mb-faint': 'rgba(244, 244, 245, 0.3)',
     '--mb-line': 'rgba(244, 244, 245, 0.1)',
     '--mb-secondary': '#a1a1aa',
-    '--mb-secondary-ink': '#161012',
-    '--mb-cursor-stroke': 'rgba(22, 16, 18, 0.9)',
-    '--mb-ring': 'rgba(22, 16, 18, 0.85)',
+    '--mb-secondary-ink': '#121016',
+    '--mb-cursor-stroke': 'rgba(18, 16, 22, 0.9)',
+    '--mb-ring': 'rgba(18, 16, 22, 0.85)',
     '--mb-focus': 'rgba(244, 244, 245, 0.5)',
     '--mb-glow-alpha': 0.85,
     '--mb-spot-alpha': 0.07
@@ -47,7 +47,7 @@ const THEMES = {
     '--mb-edge': 'rgba(24, 24, 27, 0.08)',
     '--mb-highlight': 'rgba(255, 255, 255, 1)',
     '--mb-shadow': '0 24px 48px -30px rgba(24, 24, 27, 0.28), 0 8px 18px -14px rgba(24, 24, 27, 0.16)',
-    '--mb-tile': 'linear-gradient(180deg, #ffffff 0%, #f8f6f7 100%)',
+    '--mb-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
     '--mb-tile-edge': 'rgba(24, 24, 27, 0.08)',
     '--mb-tile-highlight': 'rgba(255, 255, 255, 1)',
     '--mb-tile-shadow': '0 4px 10px -5px rgba(24, 24, 27, 0.22)',
@@ -110,7 +110,7 @@ const parseRgb = value => {
 
 const inkFor = rgb => {
   const [r, g, b] = rgb.map(channel => channel / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#161012' : '#ffffff';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#121016' : '#ffffff';
 };
 
 const CHART = [3.1, 3.8, 3.5, 4.9, 4.4, 5.8, 5.3, 6.9, 6.5, 8.2, 9.4, 12.4];

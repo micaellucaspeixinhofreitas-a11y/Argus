@@ -417,7 +417,7 @@ export default function Dashboard() {
                 label={`Busca salva ${s.name}`}
                 actions={[
                   { id: 'delete', label: 'Excluir', icon: <HugeiconsIcon icon={Delete02Icon} size={20} /> },
-                  { id: 'run', label: 'Executar', color: '#dd0c44', icon: <HugeiconsIcon icon={PlayIcon} size={20} />, onSelect: () => runSaved(s) },
+                  { id: 'run', label: 'Executar', color: '#7c3aed', icon: <HugeiconsIcon icon={PlayIcon} size={20} />, onSelect: () => runSaved(s) },
                 ]}
                 onCommit={a => a.id === 'delete' && removeSaved(s.id)}
               >

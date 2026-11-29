@@ -87,7 +87,7 @@ export function burst(x, y, count = 28) {
   if (typeof document === 'undefined' || calm()) return
   const cx = x ?? window.innerWidth / 2
   const cy = y ?? window.innerHeight / 3
-  const colors = ['#fd4b7a', '#ff769a', '#fb1a56', '#fdbcaa', '#34d399', '#fde68a']
+  const colors = ['#a78bfa', '#c4b5fd', '#8b5cf6', '#f0abfc', '#34d399', '#fde68a']
   const layer = document.createElement('div')
   layer.className = 'fx-burst'
   layer.setAttribute('aria-hidden', 'true')

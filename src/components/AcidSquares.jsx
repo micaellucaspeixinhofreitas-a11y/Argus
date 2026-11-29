@@ -448,9 +448,9 @@ const invert = a => {
 };
 
 const AcidSquares = ({
-  color = '#170f11',
-  accentColor = '#f7c45e',
-  secondaryColor = '#ff3be7',
+  color = '#120f17',
+  accentColor = '#ff4fb8',
+  secondaryColor = '#3b6bff',
   tileSize = 1,
   gap = 0.12,
   roundness = 0.25,

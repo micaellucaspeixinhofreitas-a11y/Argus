@@ -88,9 +88,9 @@ export default function MapView({ basemapKey = '', onViewChange, view, areas, re
     areas.forEach((a, i) => {
       L.circle([a.lat, a.lng], {
         radius: a.radiusKm * 1000,
-        color: '#fd4b7a',
+        color: '#a78bfa',
         weight: 1.5,
-        fillColor: '#fb1a56',
+        fillColor: '#8b5cf6',
         fillOpacity: 0.08,
         dashArray: '6 6',
         interactive: false,
@@ -111,7 +111,7 @@ export default function MapView({ basemapKey = '', onViewChange, view, areas, re
     layer.clearLayers()
     markers.current.clear()
     results.forEach(r => {
-      const color = r.high_fit ? '#ff769a' : !r.has_website ? '#eec97f' : '#6b6880'
+      const color = r.high_fit ? '#c4b5fd' : !r.has_website ? '#f472b6' : '#6b6880'
       const mk = L.circleMarker([r.lat, r.lng], {
         radius: r.high_fit ? 6 : 4.5,
         color: r.captured ? '#ffffff' : color,

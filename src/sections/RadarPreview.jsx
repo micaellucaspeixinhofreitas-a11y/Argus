@@ -35,7 +35,7 @@ export default function RadarPreview() {
 
         <div className="radar-prev__radar" aria-hidden="true" style={{ width: '100%', position: 'relative' }}>
           <Radar
-            color="#9f030e"
+            color="#5b059d"
             mode="sweep"
             speed={1}
             trail={0.35}
