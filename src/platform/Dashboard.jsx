@@ -13,6 +13,7 @@ import SwipeRow from '../components/SwipeRow'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, WhatsappIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { toDraft } from './Saved'
+import AnalyticsChart from './AnalyticsChart'
 import { waLink } from '../lib/whatsapp'
 
 // cores das linhas deslizáveis, no tom dos cartões da plataforma
@@ -58,39 +59,6 @@ function Delta({ now, before }) {
   )
 }
 
-// Gráfico de barras por dia (uma série por vez), com dica ao passar o mouse
-function DailyBars({ series, metric }) {
-  const [hover, setHover] = useState(null)
-  const max = Math.max(1, ...series.map(d => d[metric]))
-  const nice = max <= 4 ? 4 : Math.ceil(max / 4) * 4
-  const ticks = [nice, nice / 2, 0]
-  const every = series.length > 45 ? 15 : series.length > 14 ? 5 : 1
-  const label = metric === 'leads' ? 'lead(s)' : 'mapeamento(s)'
-  return (
-    <div className="bars" onMouseLeave={() => setHover(null)}>
-      <div className="bars__grid" aria-hidden="true">
-        {ticks.map(t => <div key={t} className="bars__tick"><span>{fmtInt(t)}</span></div>)}
-      </div>
-      <div className="bars__plot" role="img" aria-label={`Gráfico de ${label} por dia`}>
-        {series.map((d, i) => (
-          <div key={d.day} style={{ '--i': i }} className={`bars__col ${hover === i ? 'is-hover' : ''}`} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} tabIndex={0}>
-            <i style={{ height: `${(d[metric] / nice) * 100}%` }} className={d[metric] ? '' : 'is-zero'} />
-            {(i % every === 0 || i === series.length - 1) && (
-              <span className={`bars__x ${i === 0 || i === series.length - 1 || i === Math.floor(series.length / 2) ? 'is-key' : ''}`}>{shortDay(d.day)}</span>
-            )}
-          </div>
-        ))}
-        {hover != null && (
-          <div className="bars__tip" style={{ left: `${((hover + 0.5) / series.length) * 100}%` }}>
-            <strong>{fmtInt(series[hover][metric])}</strong> {label}
-            <small>{new Date(`${series[hover].day}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'long' })}</small>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
 function BarList({ rows, empty }) {
   if (!rows.length) return <p className="muted small">{empty}</p>
   const max = Math.max(...rows.map(r => r.n))
@@ -112,7 +80,6 @@ export default function Dashboard() {
   const { setConfig, setResult, setPendingRun } = useProspect()
   const navigate = useNavigate()
   const [days, setDays] = useState(30)
-  const [metric, setMetric] = useState('leads')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
@@ -147,7 +114,6 @@ export default function Dashboard() {
   if (!data) return <PageSkeleton cards={6} rows={2} />
 
   const { totals: t, previous: p, quality: q, credits: c } = data
-  const periodSum = data.series.reduce((s, d) => s + d[metric], 0)
   const empty = !t.runs && !t.leads
   const recent = data.series.slice(-14)
   const peak = Math.max(1, ...recent.map(d => d.leads))
@@ -294,17 +260,7 @@ export default function Dashboard() {
 
       <section className="dash__row dash__row--main">
         <div className="card dash__chart">
-          <div className="dash__card-head">
-            <div>
-              <h2 className="h2-icon"><img className="h2-ic" src="/icons/calendario.webp" alt="" width="24" height="24" /> {metric === 'leads' ? 'Leads capturados por dia' : 'Mapeamentos por dia'}</h2>
-              <p className="muted small">{fmtInt(periodSum)} nos últimos {days} dias</p>
-            </div>
-            <div className="seg-tabs">
-              <button className={metric === 'leads' ? 'is-on' : ''} onClick={() => setMetric('leads')}>Leads</button>
-              <button className={metric === 'runs' ? 'is-on' : ''} onClick={() => setMetric('runs')}>Mapeamentos</button>
-            </div>
-          </div>
-          <DailyBars series={data.series} metric={metric} />
+          <AnalyticsChart series={data.series} previous={data.previousSeries || []} days={days} />
         </div>
 
         <div className="card dash__quality">

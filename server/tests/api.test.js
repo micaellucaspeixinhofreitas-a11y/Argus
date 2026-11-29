@@ -151,7 +151,7 @@ try {
   r = await api('POST', 'account/whatsapp', { template: 'Olá, {empresa}!' }); assert.equal(r.data.wa_template, 'Olá, {empresa}!')
   r = await api('GET', 'auth/me'); assert.equal(r.data.user.wa_template, 'Olá, {empresa}!')
   r = await api('GET', 'dashboard?dias=7')
-  assert.equal(r.status, 200); assert.equal(r.data.series.length, 7); assert.ok(r.data.totals.leads >= 1); assert.ok(r.data.totals.runs >= 1)
+  assert.equal(r.status, 200); assert.equal(r.data.series.length, 7); assert.equal(r.data.previousSeries.length, 7); assert.ok(r.data.series.some(d => d.found > 0), 'empresas encontradas por dia'); assert.ok(r.data.totals.leads >= 1); assert.ok(r.data.totals.runs >= 1)
   assert.ok(r.data.recentLeads.length >= 1 && r.data.segments.find(x => x.label === 'dentistas'))
 
   // isolamento entre usuários

@@ -450,10 +450,12 @@ on('GET', 'dashboard', async ({ req, url }) => {
               (select count(*) from mapping_runs where user_id = $1 and created_at <= now() - make_interval(days => $2) and created_at > now() - make_interval(days => $2 * 2))::int as runs`,
       [uid, days]),
     query(
-      `with d as (select generate_series((now() at time zone $3)::date - ($2 - 1), (now() at time zone $3)::date, interval '1 day')::date as day)
+      // período atual + o anterior de mesmo tamanho (para a linha de comparação do gráfico)
+      `with d as (select generate_series((now() at time zone $3)::date - ($2 * 2 - 1), (now() at time zone $3)::date, interval '1 day')::date as day)
        select to_char(d.day, 'YYYY-MM-DD') as day,
               (select count(*) from leads l where l.user_id = $1 and (l.captured_at at time zone $3)::date = d.day)::int as leads,
-              (select count(*) from mapping_runs m where m.user_id = $1 and (m.created_at at time zone $3)::date = d.day)::int as runs
+              (select count(*) from mapping_runs m where m.user_id = $1 and (m.created_at at time zone $3)::date = d.day)::int as runs,
+              (select coalesce(sum(m.total), 0) from mapping_runs m where m.user_id = $1 and m.status <> 'failed' and (m.created_at at time zone $3)::date = d.day)::int as found
          from d order by d.day`,
       [uid, days, TZ]),
     query(
@@ -486,7 +488,7 @@ on('GET', 'dashboard', async ({ req, url }) => {
              from leads where user_id = $1`, [uid]),
   ])
   return {
-    days, totals: totals.rows[0], previous: prev.rows[0], series: series.rows,
+    days, totals: totals.rows[0], previous: prev.rows[0], series: series.rows.slice(days), previousSeries: series.rows.slice(0, days),
     segments: segments.rows, cities: cities.rows, categories: categories.rows, quality: quality.rows[0],
     recentRuns: runs.rows, recentLeads: leads.rows, savedSearches: searches.rows,
     earnings: { cents: Number(earnings.rows[0].cents), clients: earnings.rows[0].clients, open: earnings.rows[0].open },
