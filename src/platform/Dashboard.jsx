@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuDownload, LuChevronRight, LuPhone } from 'react-icons/lu'
+import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone } from 'react-icons/lu'
 import { api, fmtInt, fmtDate, fmtDateTime } from '../lib/api'
 import { catLabel } from '../lib/category'
 import { useAuth } from '../lib/auth'
@@ -203,7 +203,7 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'mapped',
+      id: 'mapped', colSpan: 2,
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/dados.webp" alt="" width="34" height="34" /><span>Empresas mapeadas</span></div>
@@ -213,7 +213,7 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'fit',
+      id: 'fit', colSpan: 2,
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/estrela.webp" alt="" width="34" height="34" /><span>Leads de alta aderência</span></div>
@@ -221,9 +221,22 @@ export default function Dashboard() {
             <strong className="bk__num"><CountUp value={pct(q.high_fit, q.scored)} suffix="%" /></strong>
             <small className="bk__foot">{fmtInt(q.high_fit)} de {fmtInt(q.scored)} leads qualificados atendem aos seus critérios</small>
           </> : <>
-            <strong className="bk__num bk__num--empty">Sem dados ainda</strong>
-            <small className="bk__foot">Ative a qualificação ao prospectar para medir a aderência</small>
+            <strong className="bk__num">—</strong>
+            <small className="bk__foot">Ative a qualificação na prospecção para medir a aderência dos leads</small>
           </>}
+        </div>
+      ),
+    },
+    {
+      id: 'new', colSpan: 2, onClick: newProspect,
+      content: (
+        <div className="bk bk--cta">
+          <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" />
+          <div>
+            <h3>Nova prospecção</h3>
+            <p>Escolha o segmento, marque o território no mapa e encontre empresas reais para capturar.</p>
+            <span className="bk__link">Abrir o mapa <LuChevronRight /></span>
+          </div>
         </div>
       ),
     },
@@ -233,7 +246,7 @@ export default function Dashboard() {
     <div className="page dash">
       <header className="page__head">
         <div>
-          
+          <img className="page__icon" src="/icons/grafico.webp" alt="" width="56" height="56" />
           <h1>{hello}{firstName ? `, ${firstName}` : ''}</h1>
           <p className="muted">Tudo o que você já produziu na Argus: mapeamentos, leads, qualidade e créditos.</p>
         </div>
@@ -241,6 +254,7 @@ export default function Dashboard() {
           <div className="period-toggle" role="group" aria-label="Período">
             {PERIODS.map(([d, l]) => <button key={d} className={days === d ? 'is-on' : ''} onClick={() => setDays(d)}>{l}</button>)}
           </div>
+          <button className="btn btn--primary btn--sm" onClick={newProspect}><LuPlus /> Nova prospecção</button>
         </div>
       </header>
       {error && <p className="form-error">{error}</p>}
@@ -263,7 +277,7 @@ export default function Dashboard() {
       <MagicBento
         items={bentoItems}
         columns={4}
-        rowHeight={184}
+        rowHeight={200}
         gap={12}
         radius={20}
         enableBorderGlow

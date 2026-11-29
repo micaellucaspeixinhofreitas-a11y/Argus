@@ -17,7 +17,8 @@ export default function CookieNotice() {
   return (
     <div className="cookie-notice" role="region" aria-label="Aviso de privacidade">
       <p>
-        Só usamos o cookie que mantém você conectado, sem rastreamento. <Link to="/privacidade">Privacidade</Link>
+        Usamos apenas o cookie essencial para manter você conectado — nada de rastreamento ou publicidade.
+        Saiba mais na <Link to="/privacidade">Política de Privacidade</Link>.
       </p>
       <button className="btn btn--primary btn--sm" onClick={ok}>Entendi</button>
     </div>

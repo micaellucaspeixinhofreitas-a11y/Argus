@@ -352,10 +352,10 @@ export default function Prospect() {
                 </button>
               ))}
             </div>
-            <details className="hint credit-help">
-              <summary>{credits ? <>Você tem <strong>{fmtInt(credits.available)}</strong> créditos</> : 'Como os créditos funcionam'} <span className="credit-help__i" aria-hidden="true">i</span></summary>
-              <p>Máximo de 100 empresas por busca. Você paga só pelas empresas novas que vierem (proporcional à tabela) — as que você já recebeu antes vêm junto sem custo, e se não vier nenhuma nova, não paga nada. Capturar os leads é grátis.</p>
-            </details>
+            <small className="hint">
+              Máximo de 100 empresas por busca. Você paga só pelas empresas novas que vierem (proporcional à tabela) — empresas que você já recebeu antes vêm junto sem custo, e se não vier nenhuma nova, não paga nada. Capturar os leads é grátis.
+              {credits && <> Você tem <strong>{fmtInt(credits.available)}</strong> créditos.</>}
+            </small>
           </div>
           {config.locality.trim().length > 1 && (
             <div className="btn-row">
