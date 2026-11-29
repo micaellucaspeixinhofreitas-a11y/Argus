@@ -33,6 +33,14 @@ export function initFx(root = document) {
     if (frame) return
     frame = requestAnimationFrame(() => {
       frame = 0
+      // inclinação 3D nos cartões menores: até 5° para cada lado, conforme a posição do mouse
+      const tilt = last.target.closest?.('.app .stat-card, .app .saved, .app .plan-card, .app .radar-card, .app .account-card, .app .dash__chip')
+      if (tilt) {
+        const t = tilt.getBoundingClientRect()
+        const px = (last.clientX - t.left) / t.width - 0.5, py = (last.clientY - t.top) / t.height - 0.5
+        tilt.style.setProperty('--ry', `${(px * 10).toFixed(2)}deg`)
+        tilt.style.setProperty('--rx', `${(-py * 8).toFixed(2)}deg`)
+      }
       const card = last.target.closest?.('.app .card, .app .stat-card')
       if (!card) return
       const r = card.getBoundingClientRect()

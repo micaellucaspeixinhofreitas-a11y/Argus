@@ -468,7 +468,7 @@ a.activity__num { color: var(--acc-2); }
 @media (prefers-reduced-motion: no-preference) {
   /* troca de página: os blocos surgem em sequência */
   .route-anim > .page > *, .route-anim > .pros > * , .route-anim > .pros .pros__panel > .step, .route-anim > .pros .pros__work > * {
-    animation: pf-rise .55s cubic-bezier(.16, 1, .3, 1) both;
+    animation: pf-rise .55s cubic-bezier(.16, 1, .3, 1) backwards;
   }
   .route-anim > .page > :nth-child(2) { animation-delay: .05s; }
   .route-anim > .page > :nth-child(3) { animation-delay: .1s; }
@@ -483,7 +483,7 @@ a.activity__num { color: var(--acc-2); }
 
   /* cartões dentro das grades também entram em cascata */
   .app .stat-grid > *, .app .account-grid > *, .app .plan-grid > *, .app .saved-grid > *, .app .radar__cards > *, .app .sec-grid > * {
-    animation: pf-rise .6s cubic-bezier(.16, 1, .3, 1) both;
+    animation: pf-rise .6s cubic-bezier(.16, 1, .3, 1) backwards;
   }
   .app :is(.stat-grid, .account-grid, .plan-grid, .saved-grid, .radar__cards, .sec-grid) > :nth-child(2) { animation-delay: .07s; }
   .app :is(.stat-grid, .account-grid, .plan-grid, .saved-grid, .radar__cards, .sec-grid) > :nth-child(3) { animation-delay: .14s; }
@@ -917,4 +917,41 @@ a.activity__num { color: var(--acc-2); }
   .fx-spark { position: fixed; z-index: 3000; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 2px; pointer-events: none;
     background: var(--c, #c4b5fd); box-shadow: 0 0 8px var(--c, #c4b5fd); animation: fx-spark .6s cubic-bezier(.16, 1, .3, 1) forwards; }
   @keyframes fx-spark { from { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2) rotate(var(--r)); opacity: 0; } }
+}
+
+/* =====================================================================
+   Cartões com mais vida: contorno de luz girando, inclinação 3D que segue
+   o mouse, ícones que quicam e linhas de tabela que respondem
+   ===================================================================== */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@media (prefers-reduced-motion: no-preference) {
+  /* contorno de luz roxa girando na borda ao passar o mouse */
+  .app .card:hover::before, .app .stat-card:hover::before {
+    background: conic-gradient(from var(--ang), transparent 0%, rgba(167, 139, 250, .9) 10%, rgba(240, 171, 252, .7) 16%, transparent 28%, transparent 60%, rgba(139, 92, 246, .55) 72%, transparent 84%);
+    animation: card-ring 3.2s linear infinite;
+  }
+  .app .table-wrap.card:hover::before, .app .search-box.card:hover::before, .app .results.card:hover::before, .app .map-wrap:hover::before { animation: none; background: linear-gradient(160deg, rgba(167, 139, 250, .35), rgba(255, 255, 255, .04) 35%, transparent 70%); }
+  @keyframes card-ring { to { --ang: 360deg; } }
+
+  /* inclinação 3D nos cartões menores (valores vêm do fx.js) */
+  .app .stat-card, .app .saved, .app .plan-card, .app .radar-card, .app .account-card, .app .dash__chip { will-change: transform; backface-visibility: hidden; }
+  .app .stat-card:hover, .app .saved:hover, .app .plan-card:hover, .app .radar-card:hover, .app .account-card:hover, .app .dash__chip:hover {
+    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+    transition: transform .18s ease-out, border-color .2s, box-shadow .35s;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 24px 50px -24px rgba(139, 92, 246, .65);
+  }
+
+  /* ícones dos cartões quicam */
+  .bk__head img, .app .h2-ic, .app .radar-card__ic img, .app .plan-card__icon, .app .stat-card img, .app .saved img { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+  .magic-bento__card:hover .bk__head img, .app .card:hover .h2-ic, .app .radar-card:hover .radar-card__ic img,
+  .app .plan-card:hover .plan-card__icon, .app .stat-card:hover img, .app .saved:hover img { animation: card-icon-hop .7s cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes card-icon-hop { 0% { transform: translateY(0) rotate(0) scale(1); } 35% { transform: translateY(-6px) rotate(-10deg) scale(1.15); } 65% { transform: translateY(1px) rotate(4deg) scale(.97); } 100% { transform: translateY(0) rotate(0) scale(1); } }
+
+  /* linhas de tabela: barra roxa à esquerda e leve deslize */
+  .app .table tbody tr { transition: background .2s, box-shadow .25s; }
+  .app .table tbody tr:hover { background: linear-gradient(90deg, rgba(139, 92, 246, .10), rgba(139, 92, 246, 0) 60%), #121216; box-shadow: inset 3px 0 0 var(--acc); }
+
+  /* números de destaque brilham quando o cartão é focado */
+  .app .stat-card:hover strong, .bk__num { transition: text-shadow .3s; }
+  .app .stat-card:hover strong { filter: drop-shadow(0 0 12px rgba(167, 139, 250, .45)); }
 }

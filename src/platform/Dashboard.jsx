@@ -252,7 +252,7 @@ export default function Dashboard() {
         clickEffect
         enableStars={false}
         particleCount={24}
-        enableTilt={false}
+        enableTilt
         enableMagnetism={false}
         textAutoHide
         intro
