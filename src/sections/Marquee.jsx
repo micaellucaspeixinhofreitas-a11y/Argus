@@ -9,7 +9,7 @@ import { segmentsLoop } from '../data'
 const ICONS = [LuStethoscope, LuUtensils, LuDumbbell, LuHouse, LuWrench, LuScissors, LuBriefcase, LuSmile, LuPawPrint, LuHotel, LuPill, LuCalculator, LuScale, LuGraduationCap, LuStore]
 const logos = segmentsLoop.map((title, i) => {
   const Icon = ICONS[i % ICONS.length]
-  return { node: <Icon />, title, hoverColor: '#a78bfa' }
+  return { node: <Icon />, title, hoverColor: '#fd4b7a' }
 })
 
 export default function Marquee() {

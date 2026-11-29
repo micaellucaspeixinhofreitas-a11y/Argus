@@ -268,7 +268,7 @@ const link = (gl, fragmentSource) => {
 };
 
 const LiquidEther = ({
-  colors = ['#5227FF', '#FF9FFC', '#B497CF'],
+  colors = ['#e9003e', '#fadfa8', '#d0969d'],
   intensity = 1,
   mouseForce = 20,
   cursorSize = 100,

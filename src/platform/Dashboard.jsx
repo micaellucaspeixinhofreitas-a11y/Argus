@@ -254,7 +254,7 @@ export default function Dashboard() {
           <div className="period-toggle" role="group" aria-label="Período">
             {PERIODS.map(([d, l]) => <button key={d} className={days === d ? 'is-on' : ''} onClick={() => setDays(d)}>{l}</button>)}
           </div>
-          <button className="btn btn--primary btn--sm" onClick={newProspect}><LuPlus /> Nova prospecção</button>
+          <button className="btn btn--primary btn--sm btn--shine" onClick={newProspect}><LuPlus /> Nova prospecção</button>
         </div>
       </header>
       {error && <p className="form-error">{error}</p>}
@@ -417,7 +417,7 @@ export default function Dashboard() {
                 label={`Busca salva ${s.name}`}
                 actions={[
                   { id: 'delete', label: 'Excluir', icon: <HugeiconsIcon icon={Delete02Icon} size={20} /> },
-                  { id: 'run', label: 'Executar', color: '#7c3aed', icon: <HugeiconsIcon icon={PlayIcon} size={20} />, onSelect: () => runSaved(s) },
+                  { id: 'run', label: 'Executar', color: '#dd0c44', icon: <HugeiconsIcon icon={PlayIcon} size={20} />, onSelect: () => runSaved(s) },
                 ]}
                 onCommit={a => a.id === 'delete' && removeSaved(s.id)}
               >

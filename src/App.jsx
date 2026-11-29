@@ -59,7 +59,7 @@ export default function App() {
       <div className="ether-bg" aria-hidden="true">
         {ready && <Suspense fallback={null}>
           <LiquidEther
-            colors={['#5227FF', '#FF9FFC', '#000000']}
+            colors={['#e0115f', '#7a0d24', '#000000']}
             mouseForce={20}
             cursorSize={100}
             persistence={0.75}

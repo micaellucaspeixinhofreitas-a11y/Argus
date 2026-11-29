@@ -22,7 +22,7 @@ export default function Payment({ planId = 'pro', period = 'monthly', couponCode
         if (d.activated) { await refresh(); onActivated?.(d.plan); return }
         setData(d)
         setReported(Boolean(d.subscription.payment_reported_at))
-        setQr(await QRCode.toDataURL(d.payload, { width: 320, margin: 1, color: { dark: '#0b0914', light: '#ffffff' } }))
+        setQr(await QRCode.toDataURL(d.payload, { width: 320, margin: 1, color: { dark: '#14090e', light: '#ffffff' } }))
       })
       .catch(e => setError(e.message))
     // eslint-disable-next-line react-hooks/exhaustive-deps
