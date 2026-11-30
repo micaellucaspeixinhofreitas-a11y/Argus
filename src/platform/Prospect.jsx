@@ -438,13 +438,6 @@ export default function Prospect() {
         </section>
 
         <div className="pros__actions">
-          <p className="pros__summary" aria-live="polite">
-            <span><b>{config.segments.length ? config.segments.length : 'Todos'}</b> {config.segments.length === 1 ? 'segmento' : 'segmentos'}</span>
-            <i aria-hidden="true" />
-            <span><b>{config.areas.length || (config.locality.trim() ? 1 : 0)}</b> {(config.areas.length || (config.locality.trim() ? 1 : 0)) === 1 ? 'área' : 'áreas'}</span>
-            <i aria-hidden="true" />
-            <span>até <b>{fmtInt(qty)}</b> empresas</span>
-          </p>
           <button id="run-btn" className="btn btn--primary btn--block" onClick={run} disabled={running || short}>
             {running ? <><LuLoader className="spin" /> Mapeando oportunidades…</> : <><LuPlay /> Mapear oportunidades · até {fmtInt(price)} créditos</>}
           </button>
