@@ -4,7 +4,7 @@ import { provider } from './providers/index.js'
 import * as tomtom from './providers/tomtom.js'
 import { resolveSegments, ALL_BUSINESS } from './segments.js'
 import { creditStatus, tierFor, searchCost, MAX_PER_SEARCH } from './credits.js'
-import { parseQualification, qualify } from './qualify.js'
+import { parseQualification, qualify, CRITERIA } from './qualify.js'
 
 export const LIMITS = { maxAreas: 10, minRadiusKm: 0.2, maxRadiusKm: 15, maxSegments: 8 }
 
@@ -353,4 +353,88 @@ export async function captureLeads(user, { runId, companyIds }) {
       credits_spent: 0,
     }
   })
+}
+
+// ---------- ficha completa de uma empresa (aberta ao tocar no resultado) ----------
+const YES = v => /^(yes|sim|true|only|designated)$/i.test(String(v))
+const NO = v => /^(no|não|nao|false)$/i.test(String(v))
+const yn = v => (YES(v) ? 'Sim' : NO(v) ? 'Não' : String(v))
+const PAY = { cash: 'Dinheiro', credit_cards: 'Cartão de crédito', debit_cards: 'Cartão de débito', pix: 'Pix', contactless: 'Aproximação', visa: 'Visa', mastercard: 'Mastercard', elo: 'Elo', american_express: 'Amex', hipercard: 'Hipercard', meal_voucher: 'Vale-refeição', ticket: 'Ticket', sodexo: 'Sodexo', alelo: 'Alelo', vr: 'VR', apple_pay: 'Apple Pay', google_pay: 'Google Pay', cheque: 'Cheque', bitcoin: 'Bitcoin' }
+const DIET = { vegetarian: 'Vegetariano', vegan: 'Vegano', gluten_free: 'Sem glúten', lactose_free: 'Sem lactose', halal: 'Halal', kosher: 'Kosher' }
+const WHEEL = { yes: 'Acessível', limited: 'Acesso parcial', no: 'Sem acessibilidade', designated: 'Acessível' }
+const PT = { orthodontics: 'ortodontia', implantology: 'implantodontia', dentist: 'odontologia geral', general: 'clínica geral', paediatrics: 'pediatria', pediatrics: 'pediatria', dermatology: 'dermatologia', cardiology: 'cardiologia', gynaecology: 'ginecologia', ophthalmology: 'oftalmologia', orthopaedics: 'ortopedia', psychiatry: 'psiquiatria', psychology: 'psicologia', physiotherapy: 'fisioterapia', nutrition: 'nutrição', radiology: 'radiologia', urology: 'urologia', neurology: 'neurologia', endocrinology: 'endocrinologia', otolaryngology: 'otorrinolaringologia', oncology: 'oncologia', veterinary: 'veterinária', aesthetic: 'estética', cosmetic: 'estética', vaccination: 'vacinação', emergency: 'emergência',
+  pizza: 'pizza', burger: 'hambúrguer', japanese: 'japonesa', sushi: 'sushi', italian: 'italiana', brazilian: 'brasileira', regional: 'regional', chinese: 'chinesa', mexican: 'mexicana', arab: 'árabe', barbecue: 'churrasco', steak_house: 'churrascaria', chicken: 'frango', seafood: 'frutos do mar', ice_cream: 'sorvete', coffee_shop: 'cafeteria', sandwich: 'lanches', bakery: 'padaria', vegetarian: 'vegetariana', vegan: 'vegana', international: 'internacional', french: 'francesa', portuguese: 'portuguesa', korean: 'coreana', thai: 'tailandesa', indian: 'indiana', acai: 'açaí', juice: 'sucos', pastel: 'pastel', snack: 'salgados' }
+const ptList = v => v.split(';').map(x => x.trim()).filter(Boolean).map(x => PT[x] || x.replace(/_/g, ' ')).join(', ')
+// atributos do OpenStreetMap que valem mostrar, em português
+const ATTRS = [
+  ['brand', 'Marca'], ['operator', 'Operadora / rede'], ['official_name', 'Nome oficial'], ['alt_name', 'Também conhecida como'],
+  ['description', 'Descrição'], ['cuisine', 'Culinária', ptList],
+  ['healthcare:speciality', 'Especialidade', ptList], ['speciality', 'Especialidade', ptList],
+  ['delivery', 'Delivery', yn], ['takeaway', 'Para viagem', yn], ['drive_through', 'Drive-thru', yn], ['outdoor_seating', 'Mesas ao ar livre', yn],
+  ['reservation', 'Reserva', v => (/required/.test(v) ? 'Obrigatória' : /recommended/.test(v) ? 'Recomendada' : yn(v))],
+  ['internet_access', 'Wi-Fi', v => (/wlan|wifi|yes/.test(v) ? 'Sim' : yn(v))], ['air_conditioning', 'Ar-condicionado', yn],
+  ['wheelchair', 'Acessibilidade', v => WHEEL[v] || v], ['toilets', 'Banheiro', yn], ['parking', 'Estacionamento', v => (YES(v) ? 'Sim' : v.replace(/_/g, ' '))],
+  ['smoking', 'Fumantes', v => (NO(v) ? 'Proibido' : yn(v))], ['capacity', 'Capacidade'], ['rooms', 'Quartos'], ['beds', 'Leitos'], ['stars', 'Estrelas'],
+  ['level', 'Andar'], ['start_date', 'Desde'], ['opening_date', 'Inaugurada em'], ['check_date', 'Dados conferidos em'],
+]
+const SOURCE = { osm: 'OpenStreetMap', tomtom: 'TomTom', google: 'Google Maps' }
+
+export async function companyDetails(user, runId, companyId) {
+  const { rows: [c] } = await query(
+    `select c.id, c.name, c.category, c.source, c.source_id, c.tags, c.phone, c.website, c.email, c.address, c.city,
+            c.opening_hours, c.social, c.updated_at, st_y(c.geom::geometry) as lat, st_x(c.geom::geometry) as lng,
+            r.score, r.high_fit, r.distance_m, m.config, m.created_at as run_at
+       from mapping_results r join mapping_runs m on m.id = r.run_id join companies c on c.id = r.company_id
+      where r.run_id = $1 and r.company_id = $2 and m.user_id = $3`,
+    [runId, companyId, user.id]
+  )
+  if (!c) fail(404, 'Empresa não encontrada neste mapeamento.')
+  const { rows: [hist] } = await query(
+    `select count(*)::int as times, min(m.created_at) as first_seen
+       from mapping_results r join mapping_runs m on m.id = r.run_id
+      where r.company_id = $1 and m.user_id = $2 and m.status = 'done'`,
+    [companyId, user.id]
+  )
+  const { rows: [lead] } = await query(`select captured_at, status, deal_cents from leads where user_id = $1 and company_id = $2`, [user.id, companyId])
+  const t = c.tags || {}
+
+  const attrs = []
+  for (const [k, label, fmt] of ATTRS) if (t[k] != null && t[k] !== '') attrs.push({ label, value: fmt ? fmt(String(t[k])) : String(t[k]) })
+  if (Array.isArray(t.brands) && t.brands.length) attrs.unshift({ label: 'Marca', value: t.brands.join(', ') })
+  const pays = Object.keys(t).filter(k => k.startsWith('payment:') && YES(t[k])).map(k => PAY[k.slice(8)] || k.slice(8).replace(/_/g, ' '))
+  const diets = Object.keys(t).filter(k => k.startsWith('diet:') && YES(t[k])).map(k => DIET[k.slice(5)] || k.slice(5))
+
+  const extraPhones = [...new Set(['contact:phone', 'contact:mobile', 'mobile', 'phone:mobile', 'contact:whatsapp', 'whatsapp'].map(k => t[k]).filter(Boolean).flatMap(v => String(v).split(';').map(s => s.trim())))].filter(p => p && p !== c.phone)
+  const addr = {
+    street: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', ') || null,
+    unit: t['addr:unit'] || null, suburb: t['addr:suburb'] || t['addr:neighbourhood'] || t['addr:district'] || null,
+    city: t['addr:city'] || c.city || null, state: t['addr:state'] || null, postcode: t['addr:postcode'] || null,
+  }
+
+  // presença digital: o que existe e o que falta (base para a abordagem comercial)
+  const social = c.social || {}
+  const presence = [
+    { key: 'phone', label: 'Telefone', ok: Boolean(c.phone) },
+    { key: 'website', label: 'Site', ok: Boolean(c.website) },
+    { key: 'email', label: 'E-mail', ok: Boolean(c.email) },
+    { key: 'instagram', label: 'Instagram', ok: Boolean(social.instagram) },
+    { key: 'facebook', label: 'Facebook', ok: Boolean(social.facebook) },
+    { key: 'hours', label: 'Horário', ok: Boolean(c.opening_hours) },
+    { key: 'address', label: 'Endereço', ok: Boolean(c.address) },
+  ]
+  const crit = parseConfig(c.config || {}).qualification
+  const q = qualify(c, crit)
+
+  const sourceUrl = c.source === 'osm' ? `https://www.openstreetmap.org/${c.source_id}` : t.maps_url || null
+  return {
+    id: c.id,
+    attrs, payments: pays, diets, extraPhones, address: addr,
+    presence, presenceScore: Math.round((presence.filter(p => p.ok).length / presence.length) * 100),
+    criteria: crit.criteria.map(k => ({ label: CRITERIA[k].label, ok: q.matched.includes(k) })),
+    history: { times: hist?.times || 1, firstSeen: hist?.first_seen || c.run_at, lead: lead ? { capturedAt: lead.captured_at, status: lead.status || null, value: lead.deal_cents != null ? Number(lead.deal_cents) / 100 : null } : null },
+    source: { name: SOURCE[c.source] || c.source, url: sourceUrl, updatedAt: c.updated_at },
+    coords: { lat: c.lat, lng: c.lng },
+    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`,
+    streetViewUrl: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${c.lat},${c.lng}`,
+  }
 }

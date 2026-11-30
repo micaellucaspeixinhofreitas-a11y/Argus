@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   LuSearch, LuX, LuTrash2, LuRefreshCw, LuPlay, LuSave, LuCrosshair,
-  LuPhone, LuMail, LuMapPin, LuCheck, LuLoader, LuLocateFixed, LuChevronDown, LuClock, LuShare2,
+  LuPhone, LuMail, LuMapPin, LuCheck, LuLoader, LuLocateFixed, LuChevronDown, LuClock, LuStore, LuGlobe as LuGlobeIc, LuTarget, LuHistory,
 } from 'react-icons/lu'
-import { FaWhatsapp, FaInstagram, FaSquareFacebook, FaLinkedin, FaPhone, FaEnvelope, FaLocationArrow, FaLocationDot, FaGlobe } from 'react-icons/fa6'
+import { FaInstagram, FaSquareFacebook, FaLinkedin } from 'react-icons/fa6'
 
 const SOCIAL = { instagram: [FaInstagram, h => `https://instagram.com/${h}`], facebook: [FaSquareFacebook, h => `https://facebook.com/${h}`], linkedin: [FaLinkedin, h => `https://linkedin.com/company/${h}`] }
 const socialUrl = (k, v) => (/^https?:\/\//i.test(v) ? v : SOCIAL[k][1](String(v).replace(/^@/, '')))
@@ -13,7 +13,6 @@ import MapView from './MapView'
 import CategoryPicker from './CategoryPicker'
 import CountUp from '../components/CountUp'
 import EmptyState from './EmptyState'
-import { waLink } from '../lib/whatsapp'
 import ProLock from './ProLock'
 import { TIERS } from '../lib/tiers'
 import { burst } from './fx'
@@ -588,7 +587,7 @@ export default function Prospect() {
                       : <button className="btn-mini" onClick={e => { e.stopPropagation(); capture([r.id]) }} disabled={capturing}>Salvar</button>}
                     <LuChevronDown className="res__chev" aria-hidden="true" />
                     <div className="res__more" onClick={e => e.stopPropagation()} aria-hidden={openId !== r.id}>
-                      {openId === r.id && <LeadDetails r={r} template={user?.wa_template} />}
+                      {openId === r.id && <LeadDetails r={r} runId={result.run.id} />}
                     </div>
                   </li>
                 ))}
@@ -609,27 +608,103 @@ export default function Prospect() {
   )
 }
 
-// detalhes completos da empresa, abertos logo abaixo da linha
-function LeadDetails({ r, template }) {
-  const wa = r.phone ? waLink(r.phone, template, r.name) : null
+// ficha completa da empresa, aberta logo abaixo da linha
+const LEAD_STATUS = { novo: 'Novo', contatado: 'Contatado', negociando: 'Negociando', cliente: 'Virou cliente', perdido: 'Perdido' }
+const fmtDate = d => (d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '') : '—')
+const detailCache = new Map()
+
+function Row({ k, children }) {
+  return <div className="rd__row"><dt>{k}</dt><dd>{children}</dd></div>
+}
+
+function LeadDetails({ r, runId }) {
+  const key = `${runId}:${r.id}`
+  const [d, setD] = useState(() => detailCache.get(key) || null)
+  const [err, setErr] = useState(false)
+  useEffect(() => {
+    if (detailCache.has(key)) return
+    let live = true
+    api(`mapping/company?run=${runId}&id=${r.id}`).then(x => { detailCache.set(key, x); live && setD(x) }).catch(() => live && setErr(true))
+    return () => { live = false }
+  }, [key, runId, r.id])
+
   const socials = Object.keys(SOCIAL).filter(k => r.social?.[k])
+  const km = r.distance_m != null ? `${(r.distance_m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} km do centro da área` : null
+  const hours = r.opening_hours ? String(r.opening_hours).split(/\s*[;|]\s*/) : []
+  const a = d?.address || {}
+  const none = <span className="muted">Não informado</span>
+
   return (
-    <div>
-      <div className="res__acts">
-        {wa && <a className="res__act res__act--wa" href={wa} target="_blank" rel="noreferrer"><FaWhatsapp /> WhatsApp</a>}
-        {r.phone && <a className="res__act" href={`tel:${r.phone}`}><FaPhone /> Ligar</a>}
-        {r.email && <a className="res__act" href={`mailto:${r.email}`}><FaEnvelope /> E-mail</a>}
-        {r.website && <a className="res__act" href={siteUrl(r.website)} target="_blank" rel="noreferrer"><FaGlobe /> Site</a>}
-        <a className="res__act" href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`} target="_blank" rel="noreferrer"><FaLocationArrow /> Rota</a>
-      </div>
-      <ul className="res__info">
-        <li><FaPhone />{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : <span className="muted">Telefone não informado</span>}</li>
-        <li><FaEnvelope />{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : <span className="muted">E-mail não informado</span>}</li>
-        {r.website && <li><FaGlobe /><a href={siteUrl(r.website)} target="_blank" rel="noreferrer">{r.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</a></li>}
-        <li><FaLocationDot /><span>{r.address || <span className="muted">Endereço não informado</span>}{r.city && (!r.address || !r.address.includes(r.city)) ? <>, {r.city}</> : null}</span></li>
-        <li><LuClock /><span>{r.opening_hours || <span className="muted">Horário não informado</span>}</span></li>
-        {socials.length > 0 && <li><LuShare2 /><span className="res__soc">{socials.map(k => { const I = SOCIAL[k][0]; return <a key={k} href={socialUrl(k, r.social[k])} target="_blank" rel="noreferrer" aria-label={k}><I /></a> })}</span></li>}
-      </ul>
+    <div className="rd">
+      <section className="rd__sec">
+        <h4><LuPhone /> Contato</h4>
+        <dl>
+          <Row k="Telefone">{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : none}</Row>
+          {d?.extraPhones?.length > 0 && <Row k="Outros números">{d.extraPhones.map(p => <a key={p} href={`tel:${p}`} className="rd__ln">{p}</a>)}</Row>}
+          <Row k="E-mail">{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : none}</Row>
+          <Row k="Site">{r.website ? <a href={siteUrl(r.website)} target="_blank" rel="noreferrer">{r.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</a> : <span className="rd__bad">Não tem site</span>}</Row>
+          <Row k="Redes sociais">{socials.length ? socials.map(k => { const I = SOCIAL[k][0]; return <a key={k} className="rd__ln rd__soc" href={socialUrl(k, r.social[k])} target="_blank" rel="noreferrer"><I /> {String(r.social[k]).replace(/^https?:\/\/(www\.)?[^/]+\//i, '@').replace(/\/$/, '')}</a> }) : <span className="rd__bad">Nenhuma encontrada</span>}</Row>
+        </dl>
+      </section>
+
+      <section className="rd__sec">
+        <h4><LuMapPin /> Localização</h4>
+        <dl>
+          <Row k="Endereço">{a.street || r.address || none}{a.unit ? ` · ${a.unit}` : ''}</Row>
+          {a.suburb && <Row k="Bairro">{a.suburb}</Row>}
+          <Row k="Cidade">{[a.city || r.city, a.state].filter(Boolean).join(' - ') || none}</Row>
+          {a.postcode && <Row k="CEP">{a.postcode}</Row>}
+          {km && <Row k="Distância">{km}</Row>}
+          <Row k="Coordenadas">{r.lat?.toFixed(5)}, {r.lng?.toFixed(5)}</Row>
+          <Row k="Mapas"><a className="rd__ln" href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`} target="_blank" rel="noreferrer">Google Maps</a><a className="rd__ln" href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${r.lat},${r.lng}`} target="_blank" rel="noreferrer">Street View</a><a className="rd__ln" href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`} target="_blank" rel="noreferrer">Como chegar</a></Row>
+        </dl>
+      </section>
+
+      <section className="rd__sec">
+        <h4><LuClock /> Funcionamento</h4>
+        {hours.length ? <ul className="rd__hours">{hours.map((h, i) => <li key={i}>{h}</li>)}</ul> : <p className="muted rd__p">Horário não informado</p>}
+      </section>
+
+      <section className="rd__sec">
+        <h4><LuStore /> Sobre o negócio</h4>
+        <dl>
+          <Row k="Categoria">{catLabel(r.category)}</Row>
+          {r.rating != null && <Row k="Avaliação">★ {Number(r.rating).toLocaleString('pt-BR')}{r.user_ratings ? ` · ${fmtInt(r.user_ratings)} avaliações` : ''}</Row>}
+          {d?.attrs?.map(x => <Row key={x.label} k={x.label}>{x.value}</Row>)}
+          {d?.payments?.length > 0 && <Row k="Pagamento">{d.payments.join(', ')}</Row>}
+          {d?.diets?.length > 0 && <Row k="Opções">{d.diets.join(', ')}</Row>}
+          {d && !d.attrs.length && !d.payments.length && <p className="muted rd__p">Sem outros detalhes nas fontes.</p>}
+        </dl>
+      </section>
+
+      <section className="rd__sec">
+        <h4><LuGlobeIc /> Presença digital {d && <b className="rd__pct">{d.presenceScore}%</b>}</h4>
+        {d ? (
+          <>
+            <div className="rd__bar"><i style={{ width: `${d.presenceScore}%` }} /></div>
+            <ul className="rd__checks">{d.presence.map(p => <li key={p.key} className={p.ok ? 'is-ok' : 'is-no'}>{p.ok ? <LuCheck /> : <LuX />} {p.label}</li>)}</ul>
+          </>
+        ) : <p className="muted rd__p">{err ? 'Não foi possível carregar.' : 'Carregando…'}</p>}
+      </section>
+
+      <section className="rd__sec">
+        <h4><LuTarget /> Aderência {r.score != null && <b className="rd__pct">{r.score}%</b>}</h4>
+        {d?.criteria?.length ? (
+          <ul className="rd__checks">{d.criteria.map(c => <li key={c.label} className={c.ok ? 'is-ok' : 'is-no'}>{c.ok ? <LuCheck /> : <LuX />} {c.label}</li>)}</ul>
+        ) : <p className="muted rd__p">{d ? 'Nenhum critério de qualificação nesta busca.' : 'Carregando…'}</p>}
+      </section>
+
+      <section className="rd__sec rd__sec--wide">
+        <h4><LuHistory /> Histórico</h4>
+        <dl className="rd__cols">
+          <Row k="Nos seus leads">{d?.history.lead ? `Sim, desde ${fmtDate(d.history.lead.capturedAt)}` : r.captured ? 'Sim' : 'Não'}</Row>
+          {d?.history.lead && <Row k="Situação">{LEAD_STATUS[d.history.lead.status] || d.history.lead.status}{d.history.lead.value != null ? ` · ${d.history.lead.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : ''}</Row>}
+          <Row k="Apareceu em">{d ? `${d.history.times} ${d.history.times === 1 ? 'busca sua' : 'buscas suas'}` : '—'}</Row>
+          <Row k="Vista pela 1ª vez">{d ? fmtDate(d.history.firstSeen) : '—'}</Row>
+          <Row k="Fonte">{d ? (d.source.url ? <a href={d.source.url} target="_blank" rel="noreferrer">{d.source.name}</a> : d.source.name) : '—'}</Row>
+          <Row k="Dados atualizados">{d ? fmtDate(d.source.updatedAt) : '—'}</Row>
+        </dl>
+      </section>
     </div>
   )
 }

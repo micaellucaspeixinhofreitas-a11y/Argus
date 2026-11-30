@@ -8,7 +8,7 @@ import { sendMail, mailConfigured } from './_lib/mail.js'
 import { getSettings, saveSetting, publicStatus } from './_lib/settings.js'
 import { creditStatus, creditHistory, activePlan, hasPro, TZ } from './_lib/credits.js'
 import { pixConfigured, pixPayload } from './_lib/pix.js'
-import { runMapping, runResults, captureLeads, geocode, parseConfig, LIMITS } from './_lib/mapping.js'
+import { runMapping, runResults, companyDetails, captureLeads, geocode, parseConfig, LIMITS } from './_lib/mapping.js'
 import { catalogList, resolveSegments, ALL_BUSINESS } from './_lib/segments.js'
 import { provider } from './_lib/providers/index.js'
 import * as googleSource from './_lib/providers/google.js'
@@ -387,6 +387,11 @@ on('POST', 'mapping/run', async ({ req, body }) => {
 on('GET', 'mapping/result', async ({ req, url }) => {
   const user = await requireUser(req)
   return runResults(user, Number(url.searchParams.get('run')))
+})
+
+on('GET', 'mapping/company', async ({ req, url }) => {
+  const user = await requireUser(req)
+  return companyDetails(user, Number(url.searchParams.get('run')), Number(url.searchParams.get('id')))
 })
 
 on('GET', 'mapping/runs', async ({ req }) => {
