@@ -2,13 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   LuSearch, LuX, LuTrash2, LuRefreshCw, LuPlay, LuSave, LuCrosshair,
-  LuPhone, LuMail, LuMapPin, LuCheck, LuLoader, LuLocateFixed,
+  LuPhone, LuMail, LuMapPin, LuCheck, LuLoader, LuLocateFixed, LuChevronDown, LuClock, LuShare2,
 } from 'react-icons/lu'
+import { FaWhatsapp, FaInstagram, FaSquareFacebook, FaLinkedin, FaPhone, FaEnvelope, FaLocationArrow, FaLocationDot, FaGlobe } from 'react-icons/fa6'
+
+const SOCIAL = { instagram: [FaInstagram, h => `https://instagram.com/${h}`], facebook: [FaSquareFacebook, h => `https://facebook.com/${h}`], linkedin: [FaLinkedin, h => `https://linkedin.com/company/${h}`] }
+const socialUrl = (k, v) => (/^https?:\/\//i.test(v) ? v : SOCIAL[k][1](String(v).replace(/^@/, '')))
+const siteUrl = u => (/^https?:\/\//i.test(u) ? u : `https://${u}`)
 import MapView from './MapView'
 import CategoryPicker from './CategoryPicker'
 import CountUp from '../components/CountUp'
 import EmptyState from './EmptyState'
-import LeadDrawer from './LeadDrawer'
+import { waLink } from '../lib/whatsapp'
 import ProLock from './ProLock'
 import { TIERS } from '../lib/tiers'
 import { burst } from './fx'
@@ -38,7 +43,7 @@ export default function Prospect() {
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState(new Set())
   const [focusId, setFocusId] = useState(null)
-  const [drawerId, setDrawerId] = useState(null)
+  const [openId, setOpenId] = useState(null)
   const [capturing, setCapturing] = useState(false)
   const [scanStep, setScanStep] = useState(0)
   const [savedSearchId, setSavedSearchId] = useState(null)
@@ -501,7 +506,7 @@ export default function Prospect() {
               addArea(latlng)
             }}
             onMoveArea={moveArea}
-            onSelect={id => { setFocusId(id); setDrawerId(id); document.getElementById(`r-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }}
+            onSelect={id => { setFocusId(id); setOpenId(id); setTimeout(() => document.getElementById(`r-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 380) }}
             fitKey={fitKey}
             flyTo={flyTo}
             addMode
@@ -555,7 +560,7 @@ export default function Prospect() {
             ) : (
               <ul className="results__list">
                 {visible.slice(0, 1000).map((r, i) => (
-                  <li key={r.id} id={`r-${r.id}`} style={{ '--i': Math.min(i, 20) }} className={`res ${focusId === r.id ? 'is-focus' : ''} ${r.captured ? 'is-captured' : ''}`} onClick={() => { setFocusId(r.id); setDrawerId(r.id) }} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), setFocusId(r.id), setDrawerId(r.id))}>
+                  <li key={r.id} id={`r-${r.id}`} style={{ '--i': Math.min(i, 20) }} className={`res ${focusId === r.id ? 'is-focus' : ''} ${r.captured ? 'is-captured' : ''} ${openId === r.id ? 'is-open' : ''}`} onClick={() => { setFocusId(r.id); setOpenId(o => (o === r.id ? null : r.id)) }} role="button" tabIndex={0} aria-expanded={openId === r.id} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), setFocusId(r.id), setOpenId(o => (o === r.id ? null : r.id)))}>
                     <input type="checkbox" checked={selected.has(r.id) || r.captured} disabled={r.captured} onChange={() => toggle(r.id)} onClick={e => e.stopPropagation()} aria-label={`Selecionar ${r.name}`} />
                     <div className="res__main">
                       <strong>{r.name}</strong>
@@ -569,7 +574,7 @@ export default function Prospect() {
                         {r.has_email && !r.email && <span className="flag"><LuMail /> e-mail</span>}
                         {r.rating != null && <span className="flag">★ {Number(r.rating).toLocaleString('pt-BR')}{r.user_ratings ? ` (${r.user_ratings})` : ''}</span>}
                       </div>
-                      {(r.phone || r.website || r.email || r.address) && (
+                      {openId !== r.id && (r.phone || r.website || r.email || r.address) && (
                         <div className="res__contact" onClick={e => e.stopPropagation()}>
                           {r.phone && <a href={`tel:${r.phone}`}><LuPhone /> {r.phone}</a>}
                           {r.website && <a href={r.website.startsWith('http') ? r.website : `https://${r.website}`} target="_blank" rel="noreferrer"><img className="ic3d-sm" src="/icons/corrente.webp" alt="" width="16" height="16" /> site</a>}
@@ -581,6 +586,10 @@ export default function Prospect() {
                     {r.captured
                       ? <span className="res__done"><LuCheck /> Salvo</span>
                       : <button className="btn-mini" onClick={e => { e.stopPropagation(); capture([r.id]) }} disabled={capturing}>Salvar</button>}
+                    <LuChevronDown className="res__chev" aria-hidden="true" />
+                    <div className="res__more" onClick={e => e.stopPropagation()} aria-hidden={openId !== r.id}>
+                      {openId === r.id && <LeadDetails r={r} template={user?.wa_template} />}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -596,7 +605,31 @@ export default function Prospect() {
             text="Defina o alvo, marque áreas no mapa e clique em Mapear oportunidades para a Argus encontrar as empresas da região." />
         )}
       </section>
-      <LeadDrawer company={results.find(r => r.id === drawerId) || null} onClose={() => setDrawerId(null)} onSave={id => capture([id])} saving={capturing} />
+    </div>
+  )
+}
+
+// detalhes completos da empresa, abertos logo abaixo da linha
+function LeadDetails({ r, template }) {
+  const wa = r.phone ? waLink(r.phone, template, r.name) : null
+  const socials = Object.keys(SOCIAL).filter(k => r.social?.[k])
+  return (
+    <div>
+      <div className="res__acts">
+        {wa && <a className="res__act res__act--wa" href={wa} target="_blank" rel="noreferrer"><FaWhatsapp /> WhatsApp</a>}
+        {r.phone && <a className="res__act" href={`tel:${r.phone}`}><FaPhone /> Ligar</a>}
+        {r.email && <a className="res__act" href={`mailto:${r.email}`}><FaEnvelope /> E-mail</a>}
+        {r.website && <a className="res__act" href={siteUrl(r.website)} target="_blank" rel="noreferrer"><FaGlobe /> Site</a>}
+        <a className="res__act" href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`} target="_blank" rel="noreferrer"><FaLocationArrow /> Rota</a>
+      </div>
+      <ul className="res__info">
+        <li><FaPhone />{r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : <span className="muted">Telefone não informado</span>}</li>
+        <li><FaEnvelope />{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : <span className="muted">E-mail não informado</span>}</li>
+        {r.website && <li><FaGlobe /><a href={siteUrl(r.website)} target="_blank" rel="noreferrer">{r.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</a></li>}
+        <li><FaLocationDot /><span>{r.address || <span className="muted">Endereço não informado</span>}{r.city && (!r.address || !r.address.includes(r.city)) ? <>, {r.city}</> : null}</span></li>
+        <li><LuClock /><span>{r.opening_hours || <span className="muted">Horário não informado</span>}</span></li>
+        {socials.length > 0 && <li><LuShare2 /><span className="res__soc">{socials.map(k => { const I = SOCIAL[k][0]; return <a key={k} href={socialUrl(k, r.social[k])} target="_blank" rel="noreferrer" aria-label={k}><I /></a> })}</span></li>}
+      </ul>
     </div>
   )
 }
