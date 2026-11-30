@@ -295,7 +295,7 @@ export async function runResults(user, runId) {
             (l.id is not null) as captured,
             exists (select 1 from mapping_results r2 join mapping_runs m2 on m2.id = r2.run_id
                      where m2.user_id = $2 and m2.id < $1 and m2.status = 'done' and r2.company_id = c.id) as seen_before,
-            c.phone, c.website, c.email, c.address
+            c.phone, c.website, c.email, c.address, c.opening_hours, c.social
        from mapping_results r
        join companies c on c.id = r.company_id
        left join leads l on l.company_id = c.id and l.user_id = $2

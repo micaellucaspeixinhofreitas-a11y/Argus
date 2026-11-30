@@ -8,6 +8,7 @@ import MapView from './MapView'
 import CategoryPicker from './CategoryPicker'
 import CountUp from '../components/CountUp'
 import EmptyState from './EmptyState'
+import LeadDrawer from './LeadDrawer'
 import ProLock from './ProLock'
 import { TIERS } from '../lib/tiers'
 import { burst } from './fx'
@@ -37,6 +38,7 @@ export default function Prospect() {
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState(new Set())
   const [focusId, setFocusId] = useState(null)
+  const [drawerId, setDrawerId] = useState(null)
   const [capturing, setCapturing] = useState(false)
   const [scanStep, setScanStep] = useState(0)
   const [savedSearchId, setSavedSearchId] = useState(null)
@@ -273,7 +275,7 @@ export default function Prospect() {
         burst(b ? b.right - 90 : undefined, b ? b.top + 20 : undefined, 22)
       }
       setNotice(
-        `${fmtInt(data.captured)} lead(s) capturado(s)` +
+        `${fmtInt(data.captured)} empresa(s) salva(s) nos seus leads` +
           (data.already_captured ? ` · ${data.already_captured} já eram seus` : '')
       )
     } catch (err) {
@@ -499,7 +501,7 @@ export default function Prospect() {
               addArea(latlng)
             }}
             onMoveArea={moveArea}
-            onSelect={id => { setFocusId(id); document.getElementById(`r-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }}
+            onSelect={id => { setFocusId(id); setDrawerId(id); document.getElementById(`r-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }}
             fitKey={fitKey}
             flyTo={flyTo}
             addMode
@@ -536,24 +538,24 @@ export default function Prospect() {
           <div className="results card">
             <div className="results__bar">
               <div className="seg-tabs">
-                {[['all', 'Todas'], ['fit', 'Alta aderência'], ['noweb', 'Sem website'], ['open', 'Novas'], ['captured', 'Capturadas']].map(([k, l]) => (
+                {[['all', 'Todas'], ['fit', 'Alta aderência'], ['noweb', 'Sem website'], ['open', 'Novas'], ['captured', 'Salvas']].map(([k, l]) => (
                   <button key={k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>{l}</button>
                 ))}
               </div>
               <div className="results__actions">
                 <button className="btn-mini" onClick={selectVisible} disabled={!visible.some(r => !r.captured)}>Selecionar visíveis</button>
                 <button className="btn btn--primary btn--sm" disabled={!freshSelected.length || capturing} onClick={() => capture(freshSelected)}>
-                  {capturing ? 'Capturando…' : `Capturar ${fmtInt(freshSelected.length)} lead(s)`}
+                  {capturing ? 'Salvando…' : `Salvar ${fmtInt(freshSelected.length)} nos leads`}
                 </button>
               </div>
             </div>
-            <p className="hint">Os contatos já vêm na busca. Capturar guarda a empresa em Leads (para acompanhar e exportar) e não consome créditos.</p>
+            <p className="hint">Toque numa empresa para ver todos os dados e entrar em contato. Salvar guarda a empresa em Leads (para acompanhar, registrar o fechamento e exportar) e não consome créditos.</p>
             {visible.length === 0 ? (
               <p className="muted empty">Nenhuma empresa neste filtro. Tente aumentar o raio, adicionar áreas ou mudar o segmento.</p>
             ) : (
               <ul className="results__list">
                 {visible.slice(0, 1000).map((r, i) => (
-                  <li key={r.id} id={`r-${r.id}`} style={{ '--i': Math.min(i, 20) }} className={`res ${focusId === r.id ? 'is-focus' : ''} ${r.captured ? 'is-captured' : ''}`} onClick={() => setFocusId(r.id)}>
+                  <li key={r.id} id={`r-${r.id}`} style={{ '--i': Math.min(i, 20) }} className={`res ${focusId === r.id ? 'is-focus' : ''} ${r.captured ? 'is-captured' : ''}`} onClick={() => { setFocusId(r.id); setDrawerId(r.id) }} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), setFocusId(r.id), setDrawerId(r.id))}>
                     <input type="checkbox" checked={selected.has(r.id) || r.captured} disabled={r.captured} onChange={() => toggle(r.id)} onClick={e => e.stopPropagation()} aria-label={`Selecionar ${r.name}`} />
                     <div className="res__main">
                       <strong>{r.name}</strong>
@@ -568,7 +570,7 @@ export default function Prospect() {
                         {r.rating != null && <span className="flag">★ {Number(r.rating).toLocaleString('pt-BR')}{r.user_ratings ? ` (${r.user_ratings})` : ''}</span>}
                       </div>
                       {(r.phone || r.website || r.email || r.address) && (
-                        <div className="res__contact">
+                        <div className="res__contact" onClick={e => e.stopPropagation()}>
                           {r.phone && <a href={`tel:${r.phone}`}><LuPhone /> {r.phone}</a>}
                           {r.website && <a href={r.website.startsWith('http') ? r.website : `https://${r.website}`} target="_blank" rel="noreferrer"><img className="ic3d-sm" src="/icons/corrente.webp" alt="" width="16" height="16" /> site</a>}
                           {r.email && <a href={`mailto:${r.email}`}><LuMail /> {r.email}</a>}
@@ -577,8 +579,8 @@ export default function Prospect() {
                       )}
                     </div>
                     {r.captured
-                      ? <span className="res__done"><LuCheck /> Capturado</span>
-                      : <button className="btn-mini" onClick={e => { e.stopPropagation(); capture([r.id]) }} disabled={capturing}>Capturar</button>}
+                      ? <span className="res__done"><LuCheck /> Salvo</span>
+                      : <button className="btn-mini" onClick={e => { e.stopPropagation(); capture([r.id]) }} disabled={capturing}>Salvar</button>}
                   </li>
                 ))}
               </ul>
@@ -586,7 +588,7 @@ export default function Prospect() {
             {visible.length > 1000 && <p className="hint">Mostrando 1.000 de {fmtInt(visible.length)}. Use os filtros para refinar.</p>}
             <p className="hint">
               Fontes: {results.some(r => r.source === 'google') && 'Google Maps · '}{results.some(r => r.source === 'tomtom') && 'TomTom · '}© colaboradores do OpenStreetMap.
-              Capture as empresas que interessam para guardá-las em <Link to="/app/leads">Leads</Link> e exportar.
+              Salve as empresas que interessam para guardá-las em <Link to="/app/leads">Leads</Link> e exportar.
             </p>
           </div>
         ) : (
@@ -594,6 +596,7 @@ export default function Prospect() {
             text="Defina o alvo, marque áreas no mapa e clique em Mapear oportunidades para a Argus encontrar as empresas da região." />
         )}
       </section>
+      <LeadDrawer company={results.find(r => r.id === drawerId) || null} onClose={() => setDrawerId(null)} onSave={id => capture([id])} saving={capturing} />
     </div>
   )
 }
