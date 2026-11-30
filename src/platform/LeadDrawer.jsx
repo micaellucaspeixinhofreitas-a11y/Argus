@@ -98,7 +98,7 @@ export default function LeadDrawer({ company: c, onClose, onSave, saving }) {
                 </svg>
                 <span className="ld__ring-num">{c.score}%</span>
                 <div className="ld__fit-txt"><strong>Aderência comercial</strong><span>{fitText(c.score)}</span></div>
-                <img className="ld__fit-art" src="/icons/grafico.webp" alt="" width="96" height="96" />
+                <img className="ld__fit-art" src="/icons/grafico-aderencia.webp" alt="" width="150" height="100" />
               </section>
             )}
 

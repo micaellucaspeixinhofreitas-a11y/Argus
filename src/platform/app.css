@@ -1040,7 +1040,7 @@ a.activity__num { color: var(--acc-2); }
 .ld__fit-txt { display: grid; gap: 4px; }
 .ld__fit-txt strong { font-size: 18px; font-weight: 700; color: #fff; }
 .ld__fit-txt span { font-size: 15px; line-height: 1.4; color: #c4b5fd; opacity: .85; }
-.ld__fit-art { width: 104px; height: 104px; object-fit: contain; margin: -18px -8px -18px 0; filter: drop-shadow(0 10px 24px rgba(139, 92, 246, .55)); }
+.ld__fit-art { width: 150px; height: 100px; object-fit: contain; margin: -10px -6px -10px 0; filter: drop-shadow(0 10px 24px rgba(139, 92, 246, .55)); }
 .ld__acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; }
 .ld__act { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; height: 58px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15.5px; font-weight: 500; color: #f4f4f5;
   background: linear-gradient(180deg, rgba(46, 36, 82, .55), rgba(24, 20, 44, .75)); border: 1px solid rgba(139, 120, 210, .32);
