@@ -1,7 +1,7 @@
 /* ==========================================================================
    Argus — design da plataforma
    Referências: painéis do Linear, Vercel e Stripe — fundo quase preto,
-   superfícies sólidas com bordas finas, tipografia Inter compacta, rótulos em
+   superfícies sólidas com bordas finas, tipografia Sora compacta, rótulos em
    texto normal (sem caixa alta), roxo só nas ações e nos dados importantes.
    A página inicial não usa este arquivo.
    ========================================================================== */
@@ -20,7 +20,7 @@
   --acc-soft: rgba(139, 92, 246, .12);
   --ok: #34d399;
   --pink: #f472b6;
-  --ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --ui: 'Sora', system-ui, -apple-system, sans-serif;
   --r: 12px;
   min-height: 100svh;
   background: var(--bg);

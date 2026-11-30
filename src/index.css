@@ -14,8 +14,8 @@
   --purple-deep: #5b21b6;
   --grad: linear-gradient(100deg, #ffffff 0%, #c4b5fd 35%, #8b5cf6 70%, #6d28d9 100%);
   --radius: 20px;
-  --font: 'Space Grotesk', system-ui, sans-serif;
-  --display: 'Unbounded', 'Space Grotesk', sans-serif;
+  --font: 'Sora', system-ui, sans-serif;
+  --display: 'Sora', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
