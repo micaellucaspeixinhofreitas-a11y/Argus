@@ -1003,9 +1003,7 @@ a.activity__num { color: var(--acc-2); }
 .ld__x svg { font-size: 26px; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), color .2s; }
 .ld__x small { font-size: 11px; color: var(--t3); }
 .ld__x:hover svg { color: #fff; transform: rotate(90deg); }
-.ld__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; }
-.ld__logo { width: 112px; height: 112px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(160deg, #ffffff, #e9e7f3); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .8), inset 0 -3px 0 rgba(0, 0, 0, .06); }
-.ld__logo svg { font-size: 56px; color: #2563eb; filter: drop-shadow(0 3px 4px rgba(37, 99, 235, .3)); }
+.ld__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; }
 .ld__title h2 { margin: 0 0 10px; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; color: #fff; }
 .ld__title p { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; color: #b7b3c8; }
 .ld__title p svg { color: var(--acc-2); font-size: 16px; }
@@ -1065,13 +1063,6 @@ a.activity__num { color: var(--acc-2); }
 .ld__soc a { display: grid; place-items: center; font-size: 25px; color: #8b5cf6; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), color .2s; }
 .ld__soc a:hover { transform: translateY(-2px) scale(1.1); color: #c4b5fd; }
 .ld__soc-none { font-size: 13px; }
-.ld__opp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 18px;
-  background: linear-gradient(100deg, rgba(120, 72, 8, .45), rgba(60, 38, 10, .35)); border: 1px solid rgba(251, 191, 36, .45); }
-.ld__opp-ic { font-size: 32px; color: #fbbf24; filter: drop-shadow(0 0 12px rgba(251, 191, 36, .75)); }
-.ld__opp div { display: grid; gap: 4px; }
-.ld__opp strong { font-size: 16px; color: #fbbf24; }
-.ld__opp span { font-size: 14.5px; color: #f4f4f5; }
-.ld__opp em { font-style: normal; font-size: 14px; font-weight: 600; color: #1c1404; background: #fbbf24; padding: 8px 16px; border-radius: 99px; box-shadow: 0 6px 16px -6px rgba(251, 191, 36, .7); }
 .ld__foot { position: sticky; bottom: 0; margin: auto -22px 0; padding: 16px 22px 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center;
   border-top: 1px solid rgba(255, 255, 255, .08); background: linear-gradient(180deg, rgba(11, 10, 18, .85), #0b0a12 40%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 0 0 24px 24px; }
 .ld__free { display: inline-flex; align-items: center; gap: 10px; height: 64px; padding: 0 26px; border-radius: 99px; font-size: 14px; color: #d4d4d8; background: #100f17; border: 1px solid #27252f; white-space: nowrap; }
@@ -1109,9 +1100,8 @@ a.activity__num { color: var(--acc-2); }
   .ld { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 92svh; border-radius: 24px 24px 0 0; transform: translateY(104%); }
   .ld__in { padding: 16px 16px 0; gap: 16px; }
   .ld__in::before { content: ''; align-self: center; width: 42px; height: 4px; border-radius: 4px; background: #3f3f46; margin: -4px 0 -6px; }
-  .ld__head { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .ld__head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .ld__side { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 0; }
-  .ld__logo { width: 76px; height: 76px; border-radius: 18px; } .ld__logo svg { font-size: 38px; }
   .ld__title h2 { font-size: 22px; margin-bottom: 6px; } .ld__title p { font-size: 13.5px; }
   .ld__chip { height: 38px; padding: 0 12px; font-size: 13.5px; }
   .ld__fit { grid-template-columns: 76px minmax(0, 1fr); padding: 14px 16px; gap: 14px; }
@@ -1119,7 +1109,6 @@ a.activity__num { color: var(--acc-2); }
   .ld__fit-txt strong { font-size: 16px; } .ld__fit-txt span { font-size: 13.5px; }
   .ld__acts { grid-template-columns: 1fr 1fr; gap: 10px; } .ld__act { height: 50px; font-size: 14px; }
   .ld__cols { grid-template-columns: 1fr; gap: 16px; } .ld__cols ul { padding: 0 0 16px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
-  .ld__opp { grid-template-columns: auto minmax(0, 1fr); padding: 14px 16px; } .ld__opp em { display: none; }
   .ld__foot { margin: auto -16px 0; padding: 14px 16px 16px; grid-template-columns: 1fr; border-radius: 0; }
   .ld__free { display: none; } .ld__save { height: 54px; font-size: 16px; }
 }
