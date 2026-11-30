@@ -59,19 +59,25 @@ function Delta({ now, before }) {
   )
 }
 
+// Ranking com posição, barra fina e participação no total
+const tidy = t => (t && t === t.toLowerCase() ? t.charAt(0).toUpperCase() + t.slice(1) : t)
 function BarList({ rows, empty }) {
   if (!rows.length) return <p className="muted small">{empty}</p>
   const max = Math.max(...rows.map(r => r.n))
+  const total = rows.reduce((a, r) => a + r.n, 0)
   return (
-    <ul className="barlist">
+    <ol className="rank">
       {rows.map((r, i) => (
-        <li key={r.label} style={{ '--i': i }}>
-          <span className="barlist__fill" style={{ width: `${(r.n / max) * 100}%` }} />
-          <span className="barlist__label">{r.label}</span>
-          <strong>{fmtInt(r.n)}</strong>
+        <li key={r.label} className={i === 0 ? 'is-top' : ''} style={{ '--i': i }}>
+          <span className="rank__pos">{i + 1}</span>
+          <span className="rank__body">
+            <span className="rank__label" title={tidy(r.label)}>{tidy(r.label)}</span>
+            <span className="rank__track"><span className="rank__fill" style={{ width: `${Math.max(4, (r.n / max) * 100)}%` }} /></span>
+          </span>
+          <span className="rank__val"><strong>{fmtInt(r.n)}</strong><small>{Math.round((r.n / total) * 100)}%</small></span>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }
 
