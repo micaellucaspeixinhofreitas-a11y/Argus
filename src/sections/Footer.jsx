@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { nav } from '../data'
 import Signature from '../components/Signature'
 
-export default function Footer() {
+export default function Footer({ natal }) {
   return (
     <footer className="footer">
       <div className="container">
@@ -21,7 +21,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} Argus. Todos os direitos reservados.</span>
+          <span>© {new Date().getFullYear()} Argus. Todos os direitos reservados.{natal && <span className="natal-foot"> Boas festas e um ótimo ano de vendas.</span>}</span>
           <Signature />
           <a href="#top">Voltar ao topo ↑</a>
         </div>

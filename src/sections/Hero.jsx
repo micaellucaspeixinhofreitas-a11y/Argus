@@ -4,11 +4,12 @@ import { useAuth } from '../lib/auth'
 import Magnetic from '../components/Magnetic'
 import Icon from '../components/Icons'
 import SpecularLink from '../components/SpecularLink'
+import { Lights, Ornaments, Sparkles, SnowDrift } from '../components/Natal'
 
 const line1 = ['Encontre', 'clientes', 'em']
 const line2 = ['qualquer', 'território.']
 
-export default function Hero({ ready }) {
+export default function Hero({ ready, natal }) {
   const { user } = useAuth()
   const root = useRef(null)
   const logo = useRef(null)
@@ -48,14 +49,16 @@ export default function Hero({ ready }) {
   }, [])
 
   return (
-    <section className="hero" id="top" ref={root}>
+    <section className={`hero ${natal ? 'is-natal' : ''}`} id="top" ref={root}>
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__glow" aria-hidden="true" />
+      {natal && <><Lights /><Sparkles /><SnowDrift /></>}
 
       <div className="container hero__inner">
         <div className="hero__content">
           <p className="hero__eyebrow eyebrow">
             <span className="pulse" /> Prospecção comercial geolocalizada
+            {natal && <span className="natal-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z" /></svg>Boas festas</span>}
           </p>
           <h1 className="hero__title">
             <span className="hero__line">
@@ -84,6 +87,7 @@ export default function Hero({ ready }) {
 
         <div className="hero__visual" aria-hidden="true">
           <div className="hero__orbit"><span /><span /><span /></div>
+          {natal && <Ornaments />}
           <img ref={logo} src={`${import.meta.env.BASE_URL}argus-chrome.webp`} alt="" className="hero__logo" />
         </div>
       </div>

@@ -14,6 +14,8 @@ import Plans from './sections/Plans'
 import Faq from './sections/Faq'
 import Contact from './sections/Contact'
 import Footer from './sections/Footer'
+import { natalOn, Snow, Countdown } from './components/Natal'
+import { useAuth } from './lib/auth'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -21,6 +23,8 @@ gsap.registerPlugin(ScrollTrigger)
 const LiquidEther = lazy(() => import('./components/LiquidEther'))
 
 export default function App() {
+  const [natal] = useState(natalOn)
+  const { user } = useAuth()
   const [ready, setReady] = useState(false)
   const done = useCallback(() => setReady(true), [])
 
@@ -80,10 +84,12 @@ export default function App() {
           />
         </Suspense>}
       </div>
+      {natal && ready && <Snow />}
       <Header />
       <main>
-        <Hero ready={ready} />
+        <Hero ready={ready} natal={natal} />
         <Marquee />
+        {natal && <Countdown user={user} />}
         <About />
         <Services />
         <Process />
@@ -93,7 +99,7 @@ export default function App() {
         <Faq />
         <Contact />
       </main>
-      <Footer />
+      <Footer natal={natal} />
     </>
   )
 }
