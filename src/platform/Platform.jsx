@@ -16,6 +16,7 @@ import Subscription from './Subscription'
 import Admin from './Admin'
 import Account from './Account'
 import Sidebar from './Sidebar'
+import { natalOn, Snow, Lights, useNatalDecor } from '../components/Natal'
 import './platform.css'
 import './app.css'
 
@@ -69,7 +70,7 @@ const TITLES = [
 ]
 
 // Cabeçalho da plataforma: marca, página atual, plano, créditos e conta
-function TopBar({ onMenu }) {
+function TopBar({ onMenu, natal }) {
   const { user, credits, pro } = useAuth()
   const { pathname } = useLocation()
   const title = TITLES.find(([p]) => pathname.startsWith(p))?.[1] || 'Dashboard'
@@ -97,6 +98,7 @@ function TopBar({ onMenu }) {
           </NavLink>
         </div>
       </div>
+      {natal && <Lights compact spansMax={4} />}
     </header>
   )
 }
@@ -112,6 +114,8 @@ export default function Platform() {
   const { status: site } = useSite()
   const { search, pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [natal] = useState(natalOn)
+  useNatalDecor(natal, '.pf .card, .magic-bento__card, .sb__new')
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   if (loading) return <div className="page-loading"><span className="spinner" /> Carregando…</div>
   if (!user) return <Navigate to="/entrar" replace />
@@ -129,7 +133,8 @@ export default function Platform() {
           </div>
         )}
         <AnnouncementBar />
-        <TopBar onMenu={() => setMenuOpen(true)} />
+        {natal && <Snow density={0.35} />}
+        <TopBar onMenu={() => setMenuOpen(true)} natal={natal} />
         <Sidebar open={menuOpen} onClose={closeMenu} />
         <main className="pf-main app__content">
           <div key={pathname} className="route-anim">

@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import Magnetic from '../components/Magnetic'
 import Icon from '../components/Icons'
 import SpecularLink from '../components/SpecularLink'
-import { Lights, Ornaments, Sparkles, SnowDrift } from '../components/Natal'
+import { Lights, Ornaments, Sparkles, SnowDrift, LightTree } from '../components/Natal'
 
 const line1 = ['Encontre', 'clientes', 'em']
 const line2 = ['qualquer', 'território.']
@@ -87,7 +87,7 @@ export default function Hero({ ready, natal }) {
 
         <div className="hero__visual" aria-hidden="true">
           <div className="hero__orbit"><span /><span /><span /></div>
-          {natal && <Ornaments />}
+          {natal && <><LightTree size={480} /><Ornaments /></>}
           <img ref={logo} src={`${import.meta.env.BASE_URL}argus-chrome.webp`} alt="" className="hero__logo" />
         </div>
       </div>
