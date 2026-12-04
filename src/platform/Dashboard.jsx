@@ -14,7 +14,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, WhatsappIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { toDraft } from './Saved'
 import AnalyticsChart from './AnalyticsChart'
-import { natalOn, daysToXmas, Holly } from '../components/Natal'
 import { waLink } from '../lib/whatsapp'
 
 // cores das linhas deslizáveis, no tom dos cartões da plataforma
@@ -111,7 +110,6 @@ export default function Dashboard() {
     navigate('/app/prospectar')
   }
   const newProspect = () => { setConfig(emptyConfig()); setResult(null); navigate('/app/prospectar') }
-  const [natal] = useState(natalOn)
   const hello = useMemo(() => {
     const h = new Date().getHours()
     return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'
@@ -221,7 +219,7 @@ export default function Dashboard() {
       <header className="page__head">
         <div>
           <img className="page__icon" src="/icons/grafico.webp" alt="" width="56" height="56" />
-          <h1>{natal ? 'Boas festas' : hello}{firstName ? `, ${firstName}` : ''}{natal && daysToXmas() > 0 && <span className="natal-chip"><Holly /> {daysToXmas()} {daysToXmas() === 1 ? 'dia' : 'dias'} para o Natal</span>}</h1>
+          <h1>{hello}{firstName ? `, ${firstName}` : ''}</h1>
           <p className="muted">Tudo o que você já produziu na Argus: mapeamentos, leads, qualidade e créditos.</p>
         </div>
         <div className="dash__actions">

@@ -8,10 +8,7 @@
 .natal-snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
 /* fio de luzes no topo do hero */
-.natal-lights-box { position: absolute; left: 0; right: 0; top: 78px; height: 0; z-index: 3; pointer-events: none; }
-.natal-lights { position: absolute; top: 0; left: 0; overflow: visible; max-width: none; }
-.natal-lights__needles { fill: none; stroke-width: 1.7; stroke-linecap: round; }
-.natal-lights-box.is-compact { top: calc(100% - 6px); z-index: 2; }
+.natal-lights { position: absolute; top: 78px; left: 0; z-index: 3; pointer-events: none; overflow: visible; max-width: none; }
 .natal-lights__wire { fill: none; stroke: #1c1a24; stroke-width: 2.2; stroke-linecap: round; }
 .natal-lights__wire--hi { stroke: rgba(255, 255, 255, .12); stroke-width: .8; transform: translateY(-.6px); }
 .natal-bulb__cap { fill: #3a3644; stroke: #55505f; stroke-width: .6; }
@@ -99,31 +96,3 @@
   .natal-orn__hang:nth-child(2), .natal-orn__hang:nth-child(4) { display: none; }
   .natal-tag { display: none; }
 }
-
-/* árvore de luzes atrás do logo cromado */
-.natal-tree { position: absolute; left: 50%; top: 50%; translate: -50% -54%; z-index: 1; pointer-events: none; animation: natal-tree-in 2s var(--ease) .3s backwards; }
-@keyframes natal-tree-in { from { opacity: 0; scale: .85; } }
-.natal .hero__orbit { opacity: .35; }
-@media (max-width: 700px) { .hero .natal-tree { width: 300px !important; height: 336px !important; } }
-
-/* azevinho no card da contagem */
-.natal-holly { display: block; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
-.natal-cd__holly { position: absolute; top: 14px; right: 18px; width: 86px; rotate: 12deg; }
-@media (prefers-reduced-motion: no-preference) { .natal-cd__holly { animation: natal-sway 5s ease-in-out infinite; transform-origin: 50% 40%; } }
-@keyframes natal-sway { 50% { rotate: 4deg; } }
-
-/* neve acumulada em cima de cards e botões (SVG gerado do tamanho de cada card) */
-.natal-cap { position: absolute; z-index: 1; left: 12px; right: 12px; top: -2px; height: 20px; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
-.natal-cap svg { display: block; width: 100%; height: 100%; }
-.sb__new .natal-cap, .btn .natal-cap { height: 13px; top: -1px; }
-.plan__badge { z-index: 2; }
-/* barra de progresso de leitura com listras de bengala doce */
-.natal .progress { background: repeating-linear-gradient(-45deg, #e11d48 0 8px, #fff5f5 8px 16px); height: 4px; }
-@media (prefers-reduced-motion: no-preference) { .natal .progress { animation: natal-candy 1s linear infinite; background-size: 22.6px 22.6px; } }
-@keyframes natal-candy { to { background-position: 22.6px 0; } }
-
-/* plataforma */
-.pf .natal-snow { opacity: .55; }
-.natal-chip { display: inline-flex; align-items: center; gap: 7px; margin-left: 12px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; vertical-align: middle; letter-spacing: 0;
-  color: #fde68a; background: rgba(234, 179, 8, .08); border: 1px solid rgba(250, 204, 21, .3); }
-.natal-chip .natal-holly { width: 22px; }

@@ -14,7 +14,7 @@ import Plans from './sections/Plans'
 import Faq from './sections/Faq'
 import Contact from './sections/Contact'
 import Footer from './sections/Footer'
-import { natalOn, Snow, Countdown, useNatalDecor } from './components/Natal'
+import { natalOn, Snow, Countdown } from './components/Natal'
 import { useAuth } from './lib/auth'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -25,7 +25,6 @@ const LiquidEther = lazy(() => import('./components/LiquidEther'))
 export default function App() {
   const [natal] = useState(natalOn)
   const { user } = useAuth()
-  useNatalDecor(natal, '.plan, .diff__item, .natal-cd__card, .step__body')
   const [ready, setReady] = useState(false)
   const done = useCallback(() => setReady(true), [])
 
