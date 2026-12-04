@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import Magnetic from '../components/Magnetic'
 import Icon from '../components/Icons'
 import SpecularLink from '../components/SpecularLink'
-import { Lights, Ornaments, Sparkles, WinterScene, LightTree } from '../components/Natal'
+import { Lights, Ornaments, Sparkles, SnowDrift, LightTree } from '../components/Natal'
 
 const line1 = ['Encontre', 'clientes', 'em']
 const line2 = ['qualquer', 'território.']
@@ -52,7 +52,7 @@ export default function Hero({ ready, natal }) {
     <section className={`hero ${natal ? 'is-natal' : ''}`} id="top" ref={root}>
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__glow" aria-hidden="true" />
-      {natal && <><Lights /><Sparkles /><WinterScene /></>}
+      {natal && <><Lights /><Sparkles /><SnowDrift /></>}
 
       <div className="container hero__inner">
         <div className="hero__content">
