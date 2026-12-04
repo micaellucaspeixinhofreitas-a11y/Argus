@@ -15,7 +15,7 @@ import { burst } from './fx'
 
 // mensagens que aparecem sobre o mapa enquanto a busca roda
 const SCAN_STEPS = ['Varrendo o território…', 'Consultando as fontes de empresas…', 'Removendo duplicadas…', 'Calculando a aderência…', 'Organizando os resultados…']
-import { useProspect } from './Platform'
+import { useProspect, storedRunId } from './Platform'
 import { useAuth } from '../lib/auth'
 import { api, fmtInt } from '../lib/api'
 import { COUNTRIES, countryByCode } from '../lib/countries'
@@ -47,7 +47,10 @@ export default function Prospect() {
   const [locating, setLocating] = useState(false)
   // aviso de créditos esgotados (só no plano grátis)
   const [lockClosed, setLockClosed] = useState(false)
+  // com resultados na tela, o aviso só aparece quando a pessoa tenta buscar de novo
+  const [lockForced, setLockForced] = useState(false)
   const outOfCredits = !pro && credits && credits.can_search === false
+  const showLock = outOfCredits && !lockClosed && (!result || lockForced)
   const tiers = credits?.tiers || TIERS
   const qty = (tiers.find(t => (config.maxResults || 100) <= t.max) || tiers[tiers.length - 1]).max
   const price = (tiers.find(t => t.max === qty) || {}).cost || 0
@@ -152,6 +155,18 @@ export default function Prospect() {
 
   const keyOf = (areas = config.areas) => JSON.stringify({ ...payload(), areas, savedSearchId: null })
 
+  // depois de recarregar a página, reabre a última busca feita (os resultados ficam no servidor)
+  const restored = useRef(false)
+  useEffect(() => {
+    if (restored.current || result || !user?.id) return
+    restored.current = true
+    const id = storedRunId(user.id)
+    if (!id) return
+    api(`mapping/result?run=${id}`)
+      .then(data => { if (data?.run?.status === 'done') setResult(r => r || { ...data, configKey: keyOf() }) })
+      .catch(() => {})
+  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const run = async () => {
     setError('')
     setNotice('')
@@ -213,7 +228,7 @@ export default function Prospect() {
       setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
     } catch (err) {
       setError(err.message)
-      if (!pro && (err.code === 'DAILY_LIMIT' || err.code === 'NO_CREDITS') && credits && !credits.can_search) setLockClosed(false)
+      if (!pro && (err.code === 'DAILY_LIMIT' || err.code === 'NO_CREDITS') && credits && !credits.can_search) { setLockClosed(false); setLockForced(true) }
     } finally {
       setRunning(false)
       setSavedSearchId(null)
@@ -288,8 +303,8 @@ export default function Prospect() {
   const freshSelected = [...selected].filter(id => !results.find(r => r.id === id)?.captured)
 
   return (
-    <div className={`pros ${outOfCredits && !lockClosed ? 'is-locked' : ''}`}>
-      {outOfCredits && !lockClosed && <ProLock daily={credits.available >= (tiers[0]?.cost || 150)} onClose={() => setLockClosed(true)} />}
+    <div className={`pros ${showLock ? 'is-locked' : ''}`}>
+      {showLock && <ProLock daily={credits.available >= (tiers[0]?.cost || 150)} onClose={() => { setLockClosed(true); setLockForced(false) }} />}
       {/* ===== painel de configuração ===== */}
       <aside className="pros__panel">
         <section className="step card">

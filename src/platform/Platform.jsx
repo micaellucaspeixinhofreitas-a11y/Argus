@@ -42,9 +42,27 @@ function loadDraft() {
   }
 }
 
+// última busca aberta, para reabrir depois de recarregar a página (por usuário)
+const lastRunKey = uid => `argus:last-run:${uid}`
+export function storedRunId(uid) {
+  try { return Number(localStorage.getItem(lastRunKey(uid))) || null } catch { return null }
+}
+
 function ProspectProvider({ children }) {
+  const { user } = useAuth()
   const [config, setConfig] = useState(loadDraft)
-  const [result, setResult] = useState(null)
+  const [result, setResultRaw] = useState(null)
+  // guarda o id da busca exibida; limpar o resultado (nova prospecção) esquece a busca
+  const setResult = useCallback(v => setResultRaw(prev => {
+    const next = typeof v === 'function' ? v(prev) : v
+    try {
+      if (user?.id) {
+        if (next?.run?.id) localStorage.setItem(lastRunKey(user.id), String(next.run.id))
+        else if (!next) localStorage.removeItem(lastRunKey(user.id))
+      }
+    } catch { /* armazenamento indisponível */ }
+    return next
+  }), [user?.id])
   const [meta, setMeta] = useState({ segments: [], criteria: [], limits: { maxAreas: 10, minRadiusKm: 0.2, maxRadiusKm: 15 } })
   const [pendingRun, setPendingRun] = useState(null)
 
