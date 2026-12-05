@@ -6,498 +6,444 @@
 <title>Revela peneiras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: matchday energy, but a working search tool
-   IDEA a night game under floodlights; every tryout is a matchday ticket
-   PICTURE floodlit stadium with a perspective pitch and a rolling ball; tickets coloured by sport
-   COLOUR night pitch green ground, chalk white, card yellow accent, one colour per sport on tickets
-   TYPE Archivo expanded 800 (scoreboard) + Inter
-   LAYOUT hero: title, search, live counters over the pitch; sport strip; filter bar + ticket grid; category band; guide; club CTA */
-:root{color-scheme:light dark;--bg:light-dark(#f6faf7,#07130d);--card:light-dark(#ffffff,#0f2018);--ink:light-dark(#0b1a12,#e9f4ec);--mut:light-dark(#4f6357,#9db4a5);--line:light-dark(#dce8e0,#1f3529);--soft:light-dark(#e9f3ec,#11251b);--night:#051a10;--night2:#0a2c1b;--grass:#12894a;--grass2:#0f7a41;--yel:#ffd21f;--red:#e2463a}
+/* VOICE utility product, like a sports results app and a classifieds directory
+   IDEA the fixtures list: tryouts grouped by day, each row a club with its crest
+   PICTURE the dense list itself, with generated club crests, beside a month calendar
+   COLOUR white surfaces on a light grey page, one brand green, small sport colour dots
+   TYPE Barlow Semi Condensed for headings + Barlow for UI
+   LAYOUT header with search, sport tabs, filters left / list centre / calendar right; phone: tabs, filter button, list */
+:root{color-scheme:light dark;--page:light-dark(#f2f4f3,#0c0f0e);--card:light-dark(#ffffff,#151a18);--ink:light-dark(#121614,#e8ecea);--mut:light-dark(#5d6762,#98a39e);--line:light-dark(#e3e7e5,#252c29);--hov:light-dark(#f6f8f7,#1b211f);--br:light-dark(#00843d,#2fbf6f);--brd:#006b31;--brs:light-dark(#e6f4ec,#13281d);--warn:light-dark(#b45309,#f0a14a);--red:light-dark(#c62828,#ef6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.disp{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:118%;font-weight:850;letter-spacing:-.02em;line-height:1.02}
-h1,h2,h3{margin:0;text-wrap:balance}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
 button{cursor:pointer}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--yel);outline-offset:3px;border-radius:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--yel);color:#101810;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 -2px rgba(0,0,0,.25)}
-.btn:active{transform:translateY(1px);box-shadow:none}
-.btn.dark{background:var(--night2);color:#fff}
-.btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,16px)}
 /* header */
-.hdr{position:fixed;inset:0 0 auto;z-index:20;color:#fff;transition:background .3s,box-shadow .3s}
-.hdr.solid{background:rgba(5,26,16,.92);box-shadow:0 1px 0 rgba(255,255,255,.08)}
-.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:26px}
-.logo svg{transition:transform .6s}
-.logo:hover svg{transform:rotate(360deg)}
-.nav{display:flex;align-items:center;gap:4px}
-.nav a.l{padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600;color:#e4f2e8}
-.nav a.l:hover{background:rgba(255,255,255,.1);color:#fff}
-/* hero */
-.hero{position:relative;background:radial-gradient(120% 90% at 50% 0%,#0e3d25 0%,var(--night) 60%);color:#fff;overflow:hidden;padding-top:110px}
-.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.beam{transform-origin:top center;animation:beam 6s ease-in-out infinite alternate}
-.beam.b2{animation-delay:-3s}
-@keyframes beam{from{opacity:.55;transform:rotate(-3deg)}to{opacity:.9;transform:rotate(3deg)}}
-.dust{animation:tw 3s ease-in-out infinite alternate}
-@keyframes tw{from{opacity:.15}to{opacity:.8}}
-.hero .wrap{position:relative;z-index:2}
-.hero h1{font-size:clamp(40px,6.6vw,84px);max-width:13ch}
-.hero h1 span{display:inline-block;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(40%)}}
-.lead{font-size:clamp(16px,1.6vw,19px);color:#cfe6d6;max-width:56ch;margin:18px 0 28px;animation:rise .8s .35s both}
-.search{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:6px;background:#fff;color:#0b1a12;border-radius:18px;padding:8px;max-width:960px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.08);animation:rise .8s .5s both}
-.fld{display:grid;padding:6px 14px;border-radius:12px;transition:background .2s}
-.fld:hover,.fld:focus-within{background:#eef6f0}
-.fld span{font-size:13px;font-weight:700;color:#3f5a49}
-.fld input,.fld select{border:0;background:transparent;outline:none;min-height:30px;padding:0;color:#0b1a12;width:100%}
-.search .btn{min-height:60px;padding:0 26px;font-size:17px}
-.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:30px 0 0;padding:0;list-style:none;animation:rise .8s .65s both}
-.stats b{display:block;font-size:clamp(30px,3.4vw,42px);color:var(--yel)}
-.stats small{color:#bcd8c5;font-size:14px}
-.pitch{position:relative;height:clamp(170px,22vw,250px);margin-top:-30px}
-.pitch svg{position:absolute;inset:0;width:100%;height:100%}
-.ball{position:absolute;bottom:34%;left:0;width:clamp(38px,4vw,54px);aspect-ratio:1;animation:roll 11s linear infinite;z-index:1}
-.ball svg{width:100%;height:100%;animation:spin 1.1s linear infinite}
-.ball i{position:absolute;left:10%;right:10%;bottom:-16%;height:18%;border-radius:50%;background:rgba(0,0,0,.35)}
-@keyframes roll{0%{transform:translateX(-80px)}100%{transform:translateX(calc(100vw + 80px))}}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* sports strip */
-.sports{margin-top:-46px;position:relative;z-index:3}
-.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:thin}
-.sp{flex:0 0 auto;scroll-snap-align:start;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;min-width:200px;padding:14px 18px 14px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);text-align:left;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);transition:transform .25s,border-color .25s,background .25s}
-.sp:hover{transform:translateY(-4px);border-color:var(--c)}
-.sp:hover .ic{transform:rotate(-25deg) scale(1.08)}
-.sp .ic{width:46px;height:46px;border-radius:12px;background:var(--c);display:grid;place-items:center;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
-.sp .ic svg{width:32px;height:32px}
-.sp b{display:block;font-size:16px}
-.sp small{color:var(--mut);font-size:13px}
-.sp[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
-.sp[aria-pressed=true] small{color:rgba(255,255,255,.85)}
-.sp[aria-pressed=true] .ic{background:rgba(255,255,255,.2)}
+.hdr{background:var(--brd);color:#fff;position:sticky;top:0;z-index:20}
+.hdr .wrap{display:flex;align-items:center;gap:20px;min-height:60px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font:700 23px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:-.01em}
+.logo small{font:500 12px Barlow;opacity:.75;margin-left:2px;align-self:end;margin-bottom:3px}
+.hs{flex:1;max-width:520px;position:relative}
+.hs input{width:100%;height:40px;border:0;border-radius:8px;padding:0 12px 0 38px;background:rgba(255,255,255,.14);color:#fff}
+.hs input::placeholder{color:rgba(255,255,255,.7)}
+.hs input:focus{outline:none;background:#fff;color:#121614}
+.hs input:focus::placeholder{color:#7a837f}
+.hs svg{position:absolute;left:11px;top:11px;opacity:.8;pointer-events:none}
+.hs input:focus+svg{color:#5d6762}
+.hnav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.hnav a{padding:8px 12px;border-radius:6px;text-decoration:none;font-weight:600;opacity:.92}
+.hnav a:hover{background:rgba(255,255,255,.12);opacity:1}
+.pub{height:38px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:var(--brd);font-weight:700;white-space:nowrap}
+.pub:hover{background:#e9f5ee}
+.tabs{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:60px;z-index:15}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;border:0;background:none;height:46px;padding:0 12px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--br)}
+.tab .dot{width:8px;height:8px;border-radius:50%}
+.tab em{font-style:normal;font-weight:500;font-size:13px;color:var(--mut)}
+/* layout */
+.lay{display:grid;grid-template-columns:240px minmax(0,1fr) 290px;gap:20px;padding-block:20px 40px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.side{position:sticky;top:122px;max-height:calc(100vh - 136px);overflow:auto}
+.fg{padding:14px 16px;border-bottom:1px solid var(--line)}
+.fg:last-child{border-bottom:0}
+.fg h3{font:700 13px Barlow;color:var(--mut);margin-bottom:8px}
+.fg select{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 8px;background:var(--card)}
+.ck{display:flex;align-items:center;gap:9px;min-height:32px;cursor:pointer;font-size:15px}
+.ck input{width:17px;height:17px;accent-color:var(--br);margin:0;flex:none}
+.ck span{flex:1}
+.ck em{font-style:normal;color:var(--mut);font-size:13px}
+.yr{display:flex;gap:8px}
+.yr input{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:var(--card)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.fhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fhead b{font-size:16px}
+.lnk{border:0;background:none;color:var(--br);font-weight:600;padding:4px 0}
 /* results */
-.res{padding-block:36px 64px}
-.rhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-.rhead h2{font-size:clamp(30px,3.6vw,44px)}
-.rhead p{margin:6px 0 0;color:var(--mut)}
-.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
-.tabs button{border:0;background:transparent;min-height:42px;padding:0 16px;border-radius:10px;font-weight:600;color:var(--mut)}
-.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.fbar{position:sticky;top:72px;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;margin-bottom:22px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1.5px solid var(--line);border-radius:16px}
-.fbar select{min-height:44px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;background:var(--card);flex:1 1 150px}
-.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;font-weight:600;font-size:15px;cursor:pointer;user-select:none}
-.sw input{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .25s}
-.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-.sw input:checked{background:var(--grass)}
-.sw input:checked::after{transform:translateX(18px)}
-.clr{margin-left:auto;border:0;background:none;color:var(--grass);font-weight:700;min-height:44px;padding:0 10px}
-:root[data-theme=dark] .clr{color:#5ed394}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .clr{color:#5ed394}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
-.tk{--c:var(--grass);position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;animation:pop .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
-@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.98)}}
-.tk:hover{transform:translateY(-6px);box-shadow:0 24px 40px -22px color-mix(in srgb,var(--c) 70%,#000);border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
-.tk-top{position:relative;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:var(--c);color:#fff;font-weight:700;overflow:hidden}
-.tk-top::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s}
-.tk:hover .tk-top::after{transform:translateX(120%)}
-.tk-top svg.sic{width:26px;height:26px;flex:none}
-.tk-top .g{font-weight:500;opacity:.9;font-size:14px}
-.fav{margin-left:auto;width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;position:relative;z-index:1;transition:background .2s}
-.fav:hover{background:rgba(255,255,255,.3)}
-.fav[aria-pressed=true] svg{fill:var(--yel);stroke:var(--yel)}
-.fav.bump svg{animation:bump .45s cubic-bezier(.3,1.8,.5,1)}
-@keyframes bump{40%{transform:scale(1.5) rotate(-12deg)}}
-.tk-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px 18px 14px}
-.date{text-align:center;min-width:70px;padding-right:16px;border-right:1.5px solid var(--line)}
-.date .d{font-size:46px;display:block}
-.date .m{display:block;font-weight:700;text-transform:uppercase;font-size:14px;color:var(--c)}
-.date .h{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.tk h3{font-size:24px;margin-bottom:4px}
-.where{color:var(--mut);font-size:15px;margin:0 0 10px}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
-.tag.ex{background:transparent;border:1.5px dashed var(--line);color:var(--mut)}
-.perf{position:relative;height:0;border-top:2px dashed var(--line);margin:4px 0}
-.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
-.perf::before{left:-11px}.perf::after{right:-11px}
-.tk-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px 14px;margin-top:auto}
-.cost{font-weight:800;white-space:nowrap}
-.cost.free{color:var(--grass)}
-:root[data-theme=dark] .cost.free{color:#5ed394}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cost.free{color:#5ed394}}
-.cd{font-size:14px;color:var(--mut);white-space:nowrap}
-.cd.soon{color:var(--red);font-weight:700}
-.more{margin-left:auto;border:0;background:var(--soft);min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.more svg{transition:transform .3s}
-.more[aria-expanded=true] svg{transform:rotate(180deg)}
-.det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
-.det.open{grid-template-rows:1fr}
-.det>div{overflow:hidden}
-.det dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;padding:4px 18px 8px;font-size:15px}
-.det dt{color:var(--mut)}.det dd{margin:0;overflow-wrap:anywhere}
-.det .acts{display:flex;gap:8px;flex-wrap:wrap;padding:6px 18px 18px}
-.det .acts .btn{min-height:42px;padding:0 16px;font-size:15px}
-.empty{grid-column:1/-1;text-align:center;padding:48px 20px;border:2px dashed var(--line);border-radius:20px;color:var(--mut)}
-.empty svg{width:72px;height:72px;animation:spin 6s linear infinite}
-.empty b{display:block;color:var(--ink);font-size:20px;margin:10px 0 4px}
-.note{font-size:13px;color:var(--mut);margin-top:18px}
-/* category band */
-.cat{background:var(--night);color:#fff;position:relative;overflow:hidden}
-.cat::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 90px,transparent 90px 180px)}
-.cat .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:clamp(44px,6vw,80px)}
-.cat h2{font-size:clamp(32px,4vw,52px)}
-.cat p{color:#cfe6d6;margin:14px 0 22px;max-width:46ch}
-.yr{display:grid;gap:12px;max-width:440px}
-.yr label{font-weight:700;color:#cfe6d6;font-size:14px}
-.yr .row{display:flex;gap:10px}
-.yr input[type=number]{width:120px;min-height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;padding:0 14px;font-size:20px;font-weight:700}
-input[type=range]{appearance:none;width:100%;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--yel) var(--p,50%),rgba(255,255,255,.18) var(--p,50%));margin:14px 0}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:6px solid var(--yel);box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:grab}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:6px solid var(--yel);cursor:grab}
-.board{background:#000;border-radius:22px;padding:clamp(20px,3vw,32px);border:6px solid #1c2a22;box-shadow:inset 0 0 0 2px #2c3d33,0 30px 60px -30px #000;text-align:center}
-.board small{display:block;color:#9fb8a8;font-weight:600;letter-spacing:.02em}
-.board .big{display:block;white-space:nowrap;font-size:clamp(52px,7.4vw,104px);color:var(--yel);margin:6px 0;text-shadow:0 0 24px rgba(255,210,31,.35)}
-.board .big.flip{animation:flip .45s ease}
-@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.board .sub{color:#e6f2ea;font-size:16px;margin:0 0 18px}
-/* guide */
-.guide{padding-block:clamp(48px,6vw,88px)}
-.guide h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:28px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:40px}
-.step{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:24px;transition:transform .3s}
-.step:hover{transform:translateY(-4px)}
-.step svg{width:56px;height:56px;margin-bottom:12px}
-.step h3{font-size:22px;margin-bottom:6px}
-.step p{margin:0;color:var(--mut)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.panel{border-radius:20px;padding:26px}
-.panel h3{font-size:24px;margin-bottom:14px}
-.warn{background:color-mix(in srgb,var(--red) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--red) 30%,var(--line))}
-.warn ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.warn li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}
-.warn li::before{content:"!";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14px}
-.kit{background:var(--card);border:1.5px solid var(--line)}
-.kit label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;border-radius:10px;padding:0 6px;transition:background .2s}
-.kit label:hover{background:var(--soft)}
-.kit input{width:22px;height:22px;accent-color:var(--grass);flex:none}
-.kit input:checked+span{text-decoration:line-through;color:var(--mut)}
-.prog{height:8px;border-radius:9px;background:var(--soft);margin:4px 0 12px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--grass);border-radius:9px;transition:width .4s cubic-bezier(.3,1.4,.5,1)}
-/* club cta */
-.cta{background:var(--yel);color:#101810;overflow:hidden;position:relative}
-.cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-block:clamp(36px,5vw,60px);position:relative}
-.cta h2{font-size:clamp(28px,3.6vw,44px);max-width:20ch}
-.cta p{margin:8px 0 0;font-weight:500;max-width:52ch}
-.cta .ballbig{position:absolute;right:-60px;top:-50px;width:220px;opacity:.12;animation:spin 18s linear infinite;pointer-events:none}
-footer{background:var(--night);color:#bcd8c5;font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px}
-footer b{color:#fff}
-/* modal + toast */
-.modal{position:fixed;inset:0;z-index:40;background:rgba(3,14,8,.7);display:grid;place-items:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
-.modal.on{opacity:1;pointer-events:auto}
-.sheet{background:var(--bg);border-radius:22px;width:min(680px,100%);max-height:calc(100% - 8px);overflow:auto;transform:translateY(30px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
-.modal.on .sheet{transform:none}
-.sheet-h{background:var(--night);color:#fff;padding:22px 24px;position:sticky;top:0;z-index:1}
-.sheet-h h2{font-size:30px}
-.sheet-h p{margin:4px 0 0;color:#cfe6d6;font-size:15px}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:22px 24px 24px}
-.f label{display:grid;gap:6px;font-size:14px;font-weight:700}
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rbar h1{font-size:24px}
+.rbar p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.rbar select{height:36px;border:1px solid var(--line);border-radius:7px;padding:0 8px;background:var(--card);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:14px;font-weight:500}
+.chip b{font-size:16px;line-height:1;color:var(--mut);width:18px}
+.fbtn{display:none}
+.day{margin-bottom:14px;overflow:hidden}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--hov);border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.dh span{color:var(--mut);font-weight:500}
+.row{display:grid;grid-template-columns:52px 44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--hov)}
+.row.sel{background:var(--brs)}
+.row .tm{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.row .tm small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.crest{width:40px;height:44px;display:block}
+.rc{display:grid;gap:2px}
+.rc .nm{font-weight:700;font-size:16px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rc .mt{color:var(--mut);font-size:14px}
+.sp{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.sp i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.rr{display:grid;justify-items:end;gap:4px;text-align:right}
+.pr{font-weight:700;font-size:14px;white-space:nowrap}
+.pr.free{color:var(--br)}
+.st{font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;background:var(--brs);color:var(--br)}
+.st.w{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.st.nl{background:var(--hov);color:var(--mut)}
+.fav{width:34px;height:34px;border:0;border-radius:7px;background:none;color:var(--mut);display:grid;place-items:center}
+.fav:hover{background:var(--line)}
+.fav[aria-pressed=true]{color:#e0a100}
+.fav[aria-pressed=true] path{fill:currentColor}
+.tag{font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mut)}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.more{display:block;width:100%;height:42px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-weight:600;margin-top:4px}
+.demo{font-size:13px;color:var(--mut);margin:14px 2px 0}
+/* right rail */
+.rail{display:grid;gap:16px;position:sticky;top:122px}
+.cal{padding:12px 14px 14px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh b{font-size:15px}
+.calh button{width:30px;height:30px;border:0;border-radius:6px;background:none;color:var(--mut)}
+.calh button:hover{background:var(--hov)}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cg .w{font-size:12px;color:var(--mut);font-weight:600;padding:4px 0}
+.cg button{height:34px;border:0;border-radius:6px;background:none;font-size:14px;font-variant-numeric:tabular-nums;position:relative;padding:0}
+.cg button:disabled{color:var(--line);cursor:default}
+.cg button.has{font-weight:700}
+.cg button.has::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--br)}
+.cg button.td{box-shadow:inset 0 0 0 1px var(--br)}
+.cg button.on{background:var(--br);color:#fff}
+.cg button.on::after{background:#fff}
+.cg button:not(:disabled):hover{background:var(--hov)}
+.cg button.on:hover{background:var(--br)}
+.gd{padding:14px 16px}
+.gd h2{font-size:18px;margin-bottom:8px}
+.gd details{border-top:1px solid var(--line)}
+.gd summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.gd summary::after{content:"+";color:var(--mut);font-weight:500}
+.gd details[open] summary::after{content:"−"}
+.gd details p,.gd details ul{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.gd ul{padding-left:18px}
+.ctab{padding:16px;background:var(--brs);border-color:transparent}
+.ctab h2{font-size:18px;margin-bottom:4px}
+.ctab p{margin:0 0 12px;font-size:14px}
+.ctab button{height:38px;border:0;border-radius:8px;background:var(--br);color:#fff;font-weight:700;padding:0 14px}
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);z-index:31;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+.dr.on{transform:none}
+.drh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drh b{flex:1;font-size:15px}
+.x{width:36px;height:36px;border:0;border-radius:7px;background:none;font-size:22px;line-height:1;color:var(--mut)}
+.x:hover{background:var(--hov)}
+.drb{overflow:auto;flex:1}
+.dtop{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:18px 18px 14px}
+.dtop .crest{width:60px;height:66px}
+.dtop h2{font-size:24px}
+.dtop p{margin:3px 0 0;color:var(--mut)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kv div{padding:10px 18px;border-right:1px solid var(--line)}
+.kv div:nth-child(2n){border-right:0}
+.kv div:nth-child(n+3){border-top:1px solid var(--line)}
+.kv small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.kv b{font-size:15px}
+.sec{padding:14px 18px;border-bottom:1px solid var(--line)}
+.sec h3{font:700 13px Barlow;color:var(--mut);margin-bottom:6px}
+.sec p{margin:0}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats span{padding:4px 8px;border-radius:6px;background:var(--hov);font-size:14px;font-weight:600}
+.cats span small{font-weight:500;color:var(--mut)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 18px}
+.bt{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;padding:0 12px;white-space:nowrap}
+.bt.p{background:var(--br);border-color:var(--br);color:#fff}
+.bt:hover{filter:brightness(.97)}
+.src{padding:4px 18px 18px;font-size:13px;color:var(--mut)}
+.src button{border:0;background:none;color:var(--red);padding:0;font-size:13px;text-decoration:underline}
+/* form */
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 18px 20px}
+.f label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}
 .f .full{grid-column:1/-1}
-.f input,.f select,.f textarea{min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);transition:border-color .2s,box-shadow .2s}
-.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--grass);box-shadow:0 0 0 4px color-mix(in srgb,var(--grass) 20%,transparent)}
-.f textarea{padding:12px 14px;min-height:90px;resize:vertical}
-.f .acts{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-.msg{grid-column:1/-1;margin:0;color:var(--red);font-weight:600;font-size:14px;min-height:1.2em}
-.toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,160px);visibility:hidden;background:var(--night);color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,.9,.3,1.3);max-width:calc(100% - 32px)}
-.toast.on{transform:translate(-50%,0);visibility:visible}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.rv.in{opacity:1;transform:none}
-@media(max-width:900px){.search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search .fld:first-child{grid-column:1/-1}.search .btn{grid-column:1/-1}.cat .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.nav a.l{display:none}}
-@media(max-width:600px){.hero{padding-top:96px}.search{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr)}.fbar{position:static}.date .d{font-size:38px}.date{min-width:56px;padding-right:12px}.logo{font-size:22px}.hdr .btn{padding:0 14px;min-height:42px;font-size:15px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.f input,.f select,.f textarea{height:40px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:var(--card);color:var(--ink);font-weight:400}
+.f textarea{height:84px;padding:8px 10px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--br)}
+.msg{grid-column:1/-1;margin:0;color:var(--red);font-size:14px;font-weight:600}
+.f .acts{grid-column:1/-1;padding:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,80px);opacity:0;background:#1d2421;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:40;transition:transform .25s,opacity .25s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+footer{background:var(--card);border-top:1px solid var(--line);padding-block:28px 20px;font-size:14px}
+.fc{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:24px}
+.fc h3{font:700 13px Barlow;color:var(--mut);margin-bottom:8px}
+.fc p{margin:0;color:var(--mut);max-width:34ch}
+.fl{display:flex;flex-wrap:wrap;gap:4px 12px}
+.fl button{border:0;background:none;padding:2px 0;text-align:left;color:var(--ink)}
+.fl button:hover{color:var(--br);text-decoration:underline}
+.fb{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:1100px){.lay{grid-template-columns:230px minmax(0,1fr)}.rail{grid-column:1/-1;position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
+@media(max-width:780px){.lay{grid-template-columns:minmax(0,1fr)}.side{display:none;position:fixed;inset:auto 0 0;top:auto;max-height:85vh;z-index:32;border-radius:14px 14px 0 0}.side.on{display:block}.fbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-weight:700}.hnav a{display:none}.fc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hdr .wrap{flex-wrap:wrap;gap:10px;padding-block:10px}.hs{order:3;flex-basis:100%;max-width:none}.tabs{top:110px}.side,.rail{top:auto}.row{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.row .crest{display:none}.rr .st{display:none}.kv{grid-template-columns:minmax(0,1fr)}.kv div{border-right:0}.kv div:nth-child(n+2){border-top:1px solid var(--line)}.f{grid-template-columns:minmax(0,1fr)}.fc{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="hdr" id="hdr"><div class="wrap">
-  <a class="logo disp" href="#topo" aria-label="Revela, início">
-    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="#fff"/><path d="M17 10l6 4.4-2.3 7h-7.4L11 14.4z" fill="#0a2c1b"/><path d="M17 4v6M30 14.4h-7M4 14.4h7M13.3 21.4l-4 6M20.7 21.4l4 6" stroke="#0a2c1b" stroke-width="1.8"/><circle cx="17" cy="17" r="13" fill="none" stroke="#ffd21f" stroke-width="3.4"/><path d="M27 27l9 9" stroke="#ffd21f" stroke-width="5" stroke-linecap="round"/></svg>
-    Revela
-  </a>
-  <nav class="nav" aria-label="Principal">
-    <a class="l" href="#peneiras">Peneiras</a><a class="l" href="#categoria">Minha categoria</a><a class="l" href="#guia">Guia do atleta</a>
-    <button class="btn" type="button" data-add>Divulgar peneira</button>
-  </nav>
+<header class="hdr"><div class="wrap">
+  <a class="logo" href="#" id="home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M17.3 17.3l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M11 6.8l3.6 2.6-1.4 4.2H8.8L7.4 9.4z" fill="#fff"/></svg>revela<small>peneiras</small></a>
+  <label class="hs"><input id="q" type="search" placeholder="Buscar clube, cidade ou bairro" aria-label="Buscar clube, cidade ou bairro" autocomplete="off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></label>
+  <nav class="hnav"><a href="#lista">Peneiras</a><a href="#guia">Guia do atleta</a></nav>
+  <button class="pub" type="button" data-add>Publicar peneira</button>
 </div></header>
+<div class="tabs"><div class="wrap" id="tabs" role="tablist" aria-label="Modalidade"></div></div>
 
-<section class="hero" id="topo">
-  <svg class="sky" id="sky" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".5"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient>
-      <g id="tower"><rect x="-3" y="0" width="6" height="150" fill="#0c2618"/><rect x="-34" y="-22" width="68" height="26" rx="4" fill="#163a27"/><g fill="#fffbe8">
-        <circle cx="-22" cy="-13" r="5"/><circle cx="-8" cy="-13" r="5"/><circle cx="6" cy="-13" r="5"/><circle cx="20" cy="-13" r="5"/></g></g>
-    </defs>
-    <g id="dust"></g>
-    <polygon class="beam" points="235,70 295,70 820,760 -60,760" fill="url(#bm)"/>
-    <polygon class="beam b2" points="1145,70 1205,70 1500,760 620,760" fill="url(#bm)"/>
-    <use href="#tower" x="265" y="70"/><use href="#tower" x="1175" y="70"/>
-  </svg>
-  <div class="wrap">
-    <h1 class="disp" aria-label="Sua chance de ser revelado começa aqui"><span>Sua chance</span> <span style="animation-delay:.1s">de ser</span> <span style="animation-delay:.2s">revelado</span> <span style="animation-delay:.3s">começa aqui</span></h1>
-    <p class="lead">Peneiras de futebol de campo, futsal, society, vôlei, basquete e mais, de clubes e escolinhas do Brasil inteiro. Filtre pela sua categoria e chegue preparado.</p>
-    <form class="search" id="sForm" role="search">
-      <label class="fld"><span>Clube, cidade ou bairro</span><input id="q" type="search" placeholder="Ex.: Campinas" autocomplete="off"></label>
-      <label class="fld"><span>Modalidade</span><select id="sMod"><option value="">Todas</option></select></label>
-      <label class="fld"><span>Estado</span><select id="sUf"><option value="">Todos</option></select></label>
-      <button class="btn" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Buscar</button>
-    </form>
-    <ul class="stats">
-      <li><b class="disp" data-count="open">0</b><small>peneiras abertas</small></li>
-      <li><b class="disp" data-count="week">0</b><small>nos próximos 7 dias</small></li>
-      <li><b class="disp" data-count="cities">0</b><small>cidades</small></li>
-      <li><b class="disp" data-count="free">0</b><small>gratuitas</small></li>
-    </ul>
-  </div>
-  <div class="pitch" aria-hidden="true">
-    <svg viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice" id="pitchSvg"></svg>
-    <div class="ball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff"/><path d="M20 12l7 5-2.7 8h-8.6L13 17z" fill="#111"/><path d="M20 2v10M38 17h-11M2 17h11M15.7 25l-5 9M24.3 25l5 9" stroke="#111" stroke-width="1.6" fill="none"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c9d6cd" stroke-width="1.5"/></svg><i></i></div>
-  </div>
-</section>
-
-<section class="sports"><div class="wrap"><div class="strip" id="strip" aria-label="Escolha a modalidade"></div></div></section>
-
-<section class="res wrap" id="peneiras">
-  <div class="rhead rv">
-    <div><h2 class="disp" id="count">Próximas peneiras</h2><p id="sub">Ordenadas da mais próxima para a mais distante.</p></div>
-    <div class="tabs" id="tabs" role="group" aria-label="Período"><button type="button" data-p="0" aria-pressed="true">Todas</button><button type="button" data-p="7" aria-pressed="false">Esta semana</button><button type="button" data-p="30" aria-pressed="false">30 dias</button></div>
-  </div>
-  <div class="fbar">
-    <select id="fUf" aria-label="Estado"><option value="">Todos os estados</option></select>
-    <select id="fCat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
-    <select id="fGen" aria-label="Gênero"><option value="">Todos os gêneros</option><option>Masculino</option><option>Feminino</option><option>Misto</option></select>
-    <label class="sw"><input type="checkbox" id="fFree">Só gratuitas</label>
-    <label class="sw"><input type="checkbox" id="fFav">Salvas <span id="favN"></span></label>
-    <button class="clr" type="button" id="clear">Limpar filtros</button>
-  </div>
-  <div class="grid" id="list" aria-live="polite"></div>
-  <p class="note">Os clubes marcados como "Exemplo" são fictícios e estão aqui para mostrar o site funcionando. Sempre confirme data, local e documentos diretamente com o organizador.</p>
-</section>
-
-<section class="cat" id="categoria"><div class="wrap">
-  <div class="rv">
-    <h2 class="disp">Descubra sua categoria em um segundo</h2>
-    <p>As categorias de base seguem o ano de nascimento. Arraste ou digite o ano do atleta e veja em quais peneiras ele pode jogar.</p>
-    <div class="yr">
-      <label for="yrIn">Ano de nascimento</label>
-      <div class="row"><input id="yrIn" type="number" inputmode="numeric" min="1980" max="2022"><button class="btn" type="button" id="useCat">Ver peneiras</button></div>
-      <input id="yrRange" type="range" min="1990" max="2021" aria-label="Ano de nascimento">
+<main class="wrap lay" id="lista">
+  <aside class="side box" id="side" aria-label="Filtros">
+    <div class="fhead"><b>Filtros</b><button class="lnk" type="button" id="clr">Limpar</button></div>
+    <div class="fg"><h3>Ano de nascimento</h3><div class="yr"><input id="fYr" type="number" inputmode="numeric" placeholder="Ex.: 2012" aria-label="Ano de nascimento"></div><p class="hint" id="yrHint">Mostra só as peneiras em que o atleta pode jogar.</p></div>
+    <div class="fg"><h3>Estado</h3><select id="fUf"><option value="">Todos os estados</option></select></div>
+    <div class="fg"><h3>Categoria</h3><div id="fCat"></div></div>
+    <div class="fg"><h3>Gênero</h3><div id="fGen"></div></div>
+    <div class="fg"><h3>Mais opções</h3>
+      <label class="ck"><input type="checkbox" id="fFree"><span>Só gratuitas</span></label>
+      <label class="ck"><input type="checkbox" id="fFav"><span>Salvas</span><em id="favN"></em></label>
     </div>
-  </div>
-  <div class="board rv" aria-live="polite">
-    <small>Placar da categoria</small>
-    <span class="big disp" id="catBig">Sub-15</span>
-    <p class="sub" id="catSub"></p>
-  </div>
-</div></section>
+  </aside>
 
-<section class="guide wrap" id="guia">
-  <h2 class="disp rv">Do cadastro ao apito final</h2>
-  <div class="steps">
-    <div class="step rv"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="16" fill="#12894a"/><circle cx="25" cy="25" r="11" fill="none" stroke="#fff" stroke-width="4"/><path d="M33 33l9 9" stroke="#ffd21f" stroke-width="5" stroke-linecap="round"/></svg><h3>Encontre</h3><p>Escolha a modalidade, o estado e a categoria. As peneiras aparecem em ordem de data, com custo e vagas.</p></div>
-    <div class="step rv"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="16" fill="#2457d6"/><path d="M28 12l4.8 9.8 10.8 1.6-7.8 7.6 1.8 10.7L28 36.6l-9.6 5.1 1.8-10.7-7.8-7.6 10.8-1.6z" fill="#ffd21f"/></svg><h3>Salve</h3><p>Toque na estrela para guardar as peneiras que interessam e compare as datas antes de decidir.</p></div>
-    <div class="step rv"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="16" fill="#d9731a"/><rect x="14" y="12" width="28" height="34" rx="4" fill="#fff"/><path d="M20 22h16M20 29h16M20 36h9" stroke="#d9731a" stroke-width="3" stroke-linecap="round"/></svg><h3>Prepare-se</h3><p>Separe os documentos, confirme com o clube e chegue cedo. Use o checklist abaixo para não esquecer nada.</p></div>
-  </div>
-  <div class="two">
-    <div class="panel warn rv"><h3>Sinais de golpe</h3><ul>
-      <li>Pedem pix ou depósito antecipado para "garantir a vaga".</li>
-      <li>A peneira não aparece no site nem nas redes oficiais do clube.</li>
-      <li>Prometem contrato ou viagem para o exterior logo no primeiro dia.</li>
-      <li>Pedem para o menor de idade ir sem um responsável.</li>
-    </ul></div>
-    <div class="panel kit rv"><h3>Checklist do dia</h3><div class="prog"><i id="kitBar"></i></div><div id="kit"></div></div>
-  </div>
-</section>
+  <section aria-live="polite">
+    <div class="rbar">
+      <div><h1 id="ttl">Peneiras abertas</h1><p id="sub"></p></div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="fbtn" type="button" id="fOpen">Filtros <span id="fN"></span></button>
+      <select id="sort" aria-label="Ordenar"><option value="d">Data mais próxima</option><option value="n">Publicadas recentemente</option></select></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <p class="demo">Versão de demonstração: os clubes e anúncios listados são fictícios. Peneiras publicadas pelo botão "Publicar peneira" aparecem aqui junto delas.</p>
+  </section>
 
-<section class="cta"><div class="wrap">
-  <svg class="ballbig" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#101810"/><path d="M20 12l7 5-2.7 8h-8.6L13 17z" fill="#ffd21f"/><path d="M20 2v10M38 17h-11M2 17h11M15.7 25l-5 9M24.3 25l5 9" stroke="#ffd21f" stroke-width="1.6"/></svg>
-  <div><h2 class="disp">É clube, escolinha ou treinador?</h2><p>Publique sua peneira com local, data, categorias e documentos. Ela aparece na hora para quem está procurando.</p></div>
-  <button class="btn dark" type="button" data-add>Divulgar minha peneira</button>
-</div></section>
-
-<footer><div class="wrap"><span><b>Revela</b> · peneiras de futebol, futsal e outras modalidades</span><span>Informações enviadas pelos organizadores. Confirme antes de ir.</span></div></footer>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="sheet">
-    <div class="sheet-h"><h2 class="disp" id="mTitle">Divulgar uma peneira</h2><p>Preencha como deve aparecer para os atletas.</p></div>
-    <form class="f" id="addForm">
-      <label class="full">Clube ou escolinha *<input id="a_clube" required maxlength="80"></label>
-      <label>Modalidade *<select id="a_mod" required></select></label>
-      <label>Gênero<select id="a_gen"><option>Masculino</option><option>Feminino</option><option>Misto</option></select></label>
-      <label>Cidade *<input id="a_cid" required maxlength="60"></label>
-      <label>Estado *<select id="a_uf" required></select></label>
-      <label class="full">Local *<input id="a_loc" required maxlength="120" placeholder="Ex.: CT do clube, Rua das Palmeiras, 200"></label>
-      <label>Data *<input id="a_data" type="date" required></label>
-      <label>Horário *<input id="a_hora" type="time" required value="08:00"></label>
-      <label class="full">Categorias * (separe por vírgula)<input id="a_cat" required maxlength="80" placeholder="Sub-13, Sub-15"></label>
-      <label>Custo em R$ (0 = gratuita)<input id="a_custo" type="number" min="0" step="1" value="0"></label>
-      <label>Vagas<input id="a_vagas" type="number" min="0" step="1" placeholder="Opcional"></label>
-      <label class="full">Contato<input id="a_cont" maxlength="100" placeholder="Telefone, e-mail ou perfil oficial"></label>
-      <label class="full">Documentos e observações<textarea id="a_obs" maxlength="400"></textarea></label>
-      <p class="msg" id="aMsg"></p>
-      <div class="acts"><button type="button" class="btn line" id="cancel">Cancelar</button><button class="btn" type="submit">Publicar peneira</button></div>
-    </form>
+  <div class="rail">
+    <div class="box cal"><div class="calh"><button type="button" id="cPrev" aria-label="Mês anterior">‹</button><b id="cM"></b><button type="button" id="cNext" aria-label="Próximo mês">›</button></div><div class="cg" id="cg"></div><p class="hint" id="cHint">Toque num dia marcado para ver as peneiras dele.</p></div>
+    <div class="box gd" id="guia"><h2>Guia do atleta</h2>
+      <details><summary>Como funcionam as categorias</summary><p>A categoria depende do ano de nascimento, não da data do aniversário. Em <span class="yy"></span>, o Sub-15 reúne nascidos em <span id="g15"></span>. Clubes costumam anunciar a peneira pelos anos de nascimento.</p></details>
+      <details><summary>O que levar no dia</summary><ul><li>RG ou certidão de nascimento, original e cópia</li><li>Atestado médico, se o clube pedir</li><li>Chuteira certa para o piso, caneleira e água</li><li>Menores de idade: autorização e um responsável junto</li></ul></details>
+      <details><summary>Como identificar peneira falsa</summary><ul><li>Pedem pix antecipado para "garantir vaga"</li><li>A peneira não aparece no site ou nas redes oficiais do clube</li><li>Prometem contrato ou viagem já no primeiro dia</li></ul><p>Achou um anúncio suspeito aqui? Use "Denunciar anúncio" na página da peneira.</p></details>
+    </div>
+    <div class="box ctab"><h2>Vai fazer uma peneira?</h2><p>Clubes, escolinhas e treinadores publicam de graça. O anúncio entra na lista na hora.</p><button type="button" data-add>Publicar peneira</button></div>
   </div>
+</main>
+
+<footer><div class="wrap">
+  <div class="fc">
+    <div><h3>revela</h3><p>Peneiras de futebol, futsal e outras modalidades reunidas num só lugar, por data, estado e categoria.</p></div>
+    <div><h3>Por estado</h3><div class="fl" id="ftUf"></div></div>
+    <div><h3>Por modalidade</h3><div class="fl" id="ftMod"></div></div>
+    <div><h3>Por categoria</h3><div class="fl" id="ftCat"></div></div>
+  </div>
+  <div class="fb"><span>Os anúncios são enviados pelos organizadores. Confirme sempre com o clube antes de ir.</span><span>revela · <span class="yy"></span></span></div>
+</div></footer>
+
+<div class="ov" id="ov"></div>
+<div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="drT">
+  <div class="drh"><b id="drT">Peneira</b><button class="x" type="button" id="drX" aria-label="Fechar">×</button></div>
+  <div class="drb" id="drB"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-const MODS={"Futebol de campo":{c:"#0e8a47",k:"ball"},"Futsal":{c:"#2457d6",k:"futsal"},"Society":{c:"#0f7d73",k:"ball"},"Futebol de areia":{c:"#d9731a",k:"sand"},"Vôlei":{c:"#a86a12",k:"volley"},"Basquete":{c:"#c94a16",k:"basket"},"Handebol":{c:"#c2263a",k:"hand"}};
-const MN=Object.keys(MODS);
+const MODS=[["Futebol de campo","#00843d"],["Futsal","#2457d6"],["Society","#0f8b7f"],["Futebol de areia","#d9731a"],["Vôlei","#b7860b"],["Basquete","#d1501a"],["Handebol","#c2263a"]];
+const MC=Object.fromEntries(MODS);
 const CATS=["Sub-7","Sub-9","Sub-11","Sub-13","Sub-15","Sub-17","Sub-20","Adulto"];
+const GENS=["Masculino","Feminino","Misto"];
 const UFS=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
-const KIT=["RG ou certidão de nascimento (original e cópia)","Atestado médico, se o clube pedir","Chuteira ou tênis certo para o piso","Caneleira e meião","Garrafa de água e lanche leve","Autorização assinada pelo responsável","Chegar 1 hora antes"];
-const icon=(k,s)=>{const w='fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"';
-  if(k==="volley")return `<svg class="${s}" viewBox="0 0 32 32" style="color:#fff"><circle cx="16" cy="16" r="12" ${w}/><path d="M16 4c-2 6 0 12 6 15M4.5 13c6-1 11 2 13 8M10 27c3-5 8-8 15-7" ${w}/></svg>`;
-  if(k==="basket")return `<svg class="${s}" viewBox="0 0 32 32" style="color:#fff"><circle cx="16" cy="16" r="12" ${w}/><path d="M4 16h24M16 4v24M7.5 7.5c4 4 4 13 0 17M24.5 7.5c-4 4-4 13 0 17" ${w}/></svg>`;
-  if(k==="hand")return `<svg class="${s}" viewBox="0 0 32 32" style="color:#fff"><circle cx="16" cy="16" r="12" ${w}/><path d="M6 11c5 2 15 2 20 0M6 21c5-2 15-2 20 0M16 4v24" ${w}/></svg>`;
-  const pent='<path d="M16 10.5l5 3.6-1.9 5.9h-6.2L11 14.1z" fill="currentColor"/><path d="M16 4v6.5M27.5 13h-6.5M4.5 13H11M12.9 20l-3.4 6M19.1 20l3.4 6" '+w+'/>';
-  if(k==="sand")return `<svg class="${s}" viewBox="0 0 32 32" style="color:#fff"><circle cx="16" cy="16" r="12" ${w}/>${pent}<path d="M2 30h28" ${w}/></svg>`;
-  if(k==="futsal")return `<svg class="${s}" viewBox="0 0 32 32" style="color:#fff"><circle cx="16" cy="16" r="12" ${w}/>${pent}<circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>`;
-  return `<svg class="${s}" viewBox="0 0 32 32" style="color:#fff"><circle cx="16" cy="16" r="12" ${w}/>${pent}</svg>`};
-const today=new Date();today.setHours(0,0,0,0);
-const YEAR=today.getFullYear();
+const today=new Date();today.setHours(0,0,0,0);const YEAR=today.getFullYear();
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return ymd(d)};
-const SAMPLE=[
- ["Atlético Serra Azul","Futebol de campo","Masculino","Campinas","SP","CT Serra Azul, Estrada Velha, km 4",2,"08:00",["Sub-13","Sub-15"],0,120,"(19) 5555-0142","Levar RG e atestado médico. Inscrição no local até 7h30."],
- ["Quadra Viva Futsal","Futsal","Misto","Belo Horizonte","MG","Ginásio do Barreiro",4,"14:00",["Sub-9","Sub-11"],0,60,"(31) 5555-0198","Tênis de futsal obrigatório. Responsável assina a autorização na entrada."],
- ["Leões do Agreste FC","Futebol de campo","Masculino","Caruaru","PE","Estádio Municipal, portão 2",6,"07:30",["Sub-15","Sub-17"],0,80,"@leoesdoagreste","Avaliação em dois dias. Aprovados voltam no sábado seguinte."],
- ["Rede Forte Vôlei","Vôlei","Feminino","Rio de Janeiro","RJ","Ginásio Tijuca Norte",8,"10:00",["Sub-13","Sub-15","Sub-17"],0,50,"(21) 5555-0133","Altura e alcance medidos na inscrição."],
- ["Maré Alta Beach Soccer","Futebol de areia","Masculino","Fortaleza","CE","Arena da Praia do Futuro",11,"16:00",["Sub-17","Adulto"],20,40,"(85) 5555-0110","Taxa cobre camiseta e hidratação."],
- ["Guerreiras do Sul","Futebol de campo","Feminino","Porto Alegre","RS","Campo do Parque Marinha",13,"09:00",["Sub-15","Sub-17","Sub-20"],0,70,"@guerreirasdosul","Peneira exclusiva para o time feminino de base."],
- ["Pinheiral Society","Society","Masculino","Curitiba","PR","Arena Pinheiral, quadra 3",16,"19:00",["Adulto"],30,30,"(41) 5555-0177","Seletiva para o time de competições amadoras."],
- ["Cesta Norte Basquete","Basquete","Misto","Manaus","AM","Ginásio da Vila Olímpica",19,"15:00",["Sub-13","Sub-15"],0,60,"(92) 5555-0121",""],
- ["Real Planalto","Futsal","Masculino","Brasília","DF","Ginásio do Guará",23,"08:30",["Sub-13","Sub-15","Sub-17"],0,90,"@realplanalto","Trazer certidão de nascimento original."],
- ["Sete Mares Handebol","Handebol","Misto","Salvador","BA","Ginásio de Itapuã",27,"09:00",["Sub-15","Sub-17"],0,48,"(71) 5555-0156",""],
- ["Esporte Clube Ribeira","Futebol de campo","Masculino","Santos","SP","Campo do Ribeira, Av. do Porto, 900",33,"08:00",["Sub-11","Sub-13"],0,100,"(13) 5555-0189","Goleiros fazem avaliação separada às 10h."],
- ["Bairro Alto Society","Society","Feminino","Recife","PE","Arena Bairro Alto",38,"18:30",["Adulto"],15,24,"(81) 5555-0163","Traga chuteira society. Haverá jogo-treino."],
- ["Garra Goiana","Futebol de campo","Feminino","Goiânia","GO","CT Garra, Setor Sul",45,"07:00",["Sub-17","Adulto"],0,60,"@garragoiana",""],
- ["Ilha Futsal Clube","Futsal","Feminino","Florianópolis","SC","Ginásio do Estreito",52,"13:30",["Sub-13","Sub-15"],0,40,"(48) 5555-0102","Levar documento com foto."]
-].map((r,i)=>({id:"ex"+i,ex:true,clube:r[0],mod:r[1],gen:r[2],cidade:r[3],uf:r[4],local:r[5],data:plus(r[6]),hora:r[7],cat:r[8],custo:r[9],vagas:r[10],contato:r[11],obs:r[12]}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let favs=new Set(store.get("revela.favs",[])),local=store.get("revela.local",[]),shared=[],db=null,openId=null;
-const st={q:"",mod:"",uf:"",cat:"",gen:"",per:0,free:false,fav:false};
-const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
-const days=p=>Math.round((parse(p.data)-today)/864e5);
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const born=c=>{const n=parseInt(String(c).replace(/\D/g,""),10);return n?[YEAR-n,YEAR-n+1]:null};
+const catLabel=c=>{const b=born(c);return b?`${c} <small>${b[0]}–${String(b[1]).slice(2)}</small>`:esc(c)};
+const fits=(p,y)=>(p.cat||[]).some(c=>{const b=born(c);return b?y>=b[0]&&y<=b[1]:YEAR-y>=18});
 const money=v=>Number(v)>0?"R$ "+Number(v).toLocaleString("pt-BR"):"Gratuita";
-const opts=(a,sel)=>a.map(v=>`<option${v===sel?" selected":""}>${esc(v)}</option>`).join("");
-$("sMod").innerHTML+=opts(MN);$("sUf").innerHTML+=opts(UFS);$("fUf").innerHTML+=opts(UFS);$("fCat").innerHTML+=opts(CATS);
-$("a_mod").innerHTML=opts(MN);$("a_uf").innerHTML=opts(UFS,"SP");$("a_data").min=ymd(today);
+/* [clube, mod, gen, cidade, uf, bairro/local, dias, hora, cats, custo, vagas, inscrição, contato, obs, publicado há, fonte] */
+const RAW=[
+["Atlético Serra Azul","Futebol de campo","Masculino","Campinas","SP","CT Serra Azul, Estrada Velha, km 4",1,"08:00",["Sub-13","Sub-15"],0,120,"No local, a partir das 7h","(19) 5555-0142","Levar RG e atestado médico.",3,"Site oficial do clube"],
+["Quadra Viva Futsal","Futsal","Misto","Belo Horizonte","MG","Ginásio do Barreiro",1,"14:00",["Sub-9","Sub-11"],0,60,"Formulário online","(31) 5555-0198","Tênis de futsal obrigatório.",6,"Instagram do clube"],
+["EC Vila Operária","Futebol de campo","Masculino","São Paulo","SP","Campo do Jardim Elba, Sapopemba",2,"07:30",["Sub-11","Sub-13","Sub-15"],0,200,"No local","(11) 5555-0120","Goleiros às 10h.",1,"Enviado pelo organizador"],
+["Leões do Agreste FC","Futebol de campo","Masculino","Caruaru","PE","Estádio Municipal, portão 2",4,"07:30",["Sub-15","Sub-17"],0,80,"WhatsApp do clube","(81) 5555-0175","Avaliação em dois dias.",5,"Instagram do clube"],
+["Rede Forte Vôlei","Vôlei","Feminino","Rio de Janeiro","RJ","Ginásio Tijuca Norte",4,"10:00",["Sub-13","Sub-15","Sub-17"],0,50,"Formulário online","(21) 5555-0133","Altura e alcance medidos na inscrição.",9,"Site oficial do clube"],
+["Grêmio Novo Horizonte","Futsal","Masculino","Porto Alegre","RS","Ginásio do Partenon",5,"18:00",["Sub-13","Sub-15"],0,40,"Formulário online","(51) 5555-0150","",2,"Site oficial do clube"],
+["Maré Alta Beach Soccer","Futebol de areia","Masculino","Fortaleza","CE","Arena da Praia do Futuro",7,"16:00",["Sub-17","Adulto"],20,40,"No local","(85) 5555-0110","Taxa cobre camiseta e hidratação.",4,"Enviado pelo organizador"],
+["Guerreiras do Sul","Futebol de campo","Feminino","Porto Alegre","RS","Campo do Parque Marinha",8,"09:00",["Sub-15","Sub-17","Sub-20"],0,70,"Formulário online","@guerreirasdosul","Exclusiva para o time feminino de base.",7,"Instagram do clube"],
+["União Ribeirinha","Futebol de campo","Masculino","Belém","PA","Campo do Guamá",8,"15:30",["Sub-15","Sub-17"],0,90,"No local","(91) 5555-0108","",2,"Enviado pelo organizador"],
+["Pinheiral Society","Society","Masculino","Curitiba","PR","Arena Pinheiral, quadra 3",9,"19:00",["Adulto"],30,30,"WhatsApp","(41) 5555-0177","Seletiva para o time de competições amadoras.",10,"Enviado pelo organizador"],
+["Cesta Norte Basquete","Basquete","Misto","Manaus","AM","Ginásio da Vila Olímpica",11,"15:00",["Sub-13","Sub-15"],0,60,"No local","(92) 5555-0121","",8,"Site oficial do clube"],
+["Real Planalto","Futsal","Masculino","Brasília","DF","Ginásio do Guará",12,"08:30",["Sub-13","Sub-15","Sub-17"],0,90,"Formulário online","@realplanalto","Trazer certidão de nascimento original.",12,"Instagram do clube"],
+["Associação Cerrado Vivo","Futebol de campo","Misto","Goiânia","GO","Campo do Setor Pedro Ludovico",12,"08:00",["Sub-9","Sub-11"],0,80,"No local","(62) 5555-0130","Projeto social, uniforme cedido.",1,"Enviado pelo organizador"],
+["Sete Mares Handebol","Handebol","Misto","Salvador","BA","Ginásio de Itapuã",14,"09:00",["Sub-15","Sub-17"],0,48,"Formulário online","(71) 5555-0156","",6,"Site oficial do clube"],
+["Esporte Clube Ribeira","Futebol de campo","Masculino","Santos","SP","Campo do Ribeira, Av. do Porto, 900",15,"08:00",["Sub-11","Sub-13"],0,100,"No local","(13) 5555-0189","Goleiros fazem avaliação separada às 10h.",11,"Site oficial do clube"],
+["Bairro Alto Society","Society","Feminino","Recife","PE","Arena Bairro Alto",16,"18:30",["Adulto"],15,24,"WhatsApp","(81) 5555-0163","Traga chuteira society.",3,"Enviado pelo organizador"],
+["Montanhês FC","Futebol de campo","Masculino","Juiz de Fora","MG","CT Montanhês, Bairro São Pedro",19,"07:00",["Sub-17","Sub-20"],50,60,"Formulário online","(32) 5555-0144","Taxa inclui avaliação física.",5,"Site oficial do clube"],
+["Garra Goiana","Futebol de campo","Feminino","Goiânia","GO","CT Garra, Setor Sul",21,"07:00",["Sub-17","Adulto"],0,60,"Formulário online","@garragoiana","",9,"Instagram do clube"],
+["Litoral Norte Vôlei","Vôlei","Masculino","Joinville","SC","Ginásio Ivan Rodrigues",22,"14:00",["Sub-15","Sub-17"],0,40,"Formulário online","(47) 5555-0119","",4,"Site oficial do clube"],
+["Ilha Futsal Clube","Futsal","Feminino","Florianópolis","SC","Ginásio do Estreito",26,"13:30",["Sub-13","Sub-15"],0,40,"No local","(48) 5555-0102","Levar documento com foto.",2,"Instagram do clube"],
+["Sertão Bravo EC","Futebol de campo","Masculino","Petrolina","PE","Estádio Paulo Coelho",29,"07:00",["Sub-15","Sub-17"],0,150,"No local","(87) 5555-0168","",7,"Enviado pelo organizador"],
+["Capital Basquete","Basquete","Feminino","São Paulo","SP","Ginásio do Ibirapuera, quadra B",33,"09:30",["Sub-13","Sub-15","Sub-17"],0,36,"Formulário online","(11) 5555-0181","",3,"Site oficial do clube"],
+["Atlético Pantanal","Futebol de campo","Masculino","Campo Grande","MS","CT do Jardim Leblon",38,"08:00",["Sub-13","Sub-15"],0,100,"Formulário online","(67) 5555-0136","",1,"Site oficial do clube"],
+["Costa Verde Areia","Futebol de areia","Feminino","Niterói","RJ","Praia de Icaraí, arena 2",44,"08:00",["Sub-17","Adulto"],0,30,"WhatsApp","(21) 5555-0112","",5,"Enviado pelo organizador"]
+];
+const SAMPLE=RAW.map((r,i)=>({id:"ex"+i,ex:true,clube:r[0],mod:r[1],gen:r[2],cidade:r[3],uf:r[4],local:r[5],data:plus(r[6]),hora:r[7],cat:r[8],custo:r[9],vagas:r[10],insc:r[11],contato:r[12],obs:r[13],pub:Date.now()-r[14]*864e5,fonte:r[15]}));
+let favs=new Set(store.get("revela.favs",[])),local=store.get("revela.local",[]),shared=[],db=null,limit=30,selId=null;
+const st={q:"",mod:"",uf:"",cats:new Set(),gens:new Set(),yr:0,free:false,fav:false,day:"",sort:"d"};
+let calM=new Date(today.getFullYear(),today.getMonth(),1);
 
-/* hero drawing */
-{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let h="";for(let i=0;i<46;i++)h+=`<circle class="dust" cx="${(r()*1440).toFixed(0)}" cy="${(r()*420).toFixed(0)}" r="${(r()*1.6+.6).toFixed(1)}" fill="#fff" style="animation-delay:-${(r()*3).toFixed(2)}s"/>`;$("dust").innerHTML=h;
- const W=1440,H=250,tl=360,tr=1080,n=12;let g="";for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,x0=tl+(tr-tl)*a,x1=tl+(tr-tl)*b,y0=-260+(W+520)*a,y1=-260+(W+520)*b;g+=`<polygon points="${x0},0 ${x1},0 ${y1},${H} ${y0},${H}" fill="${i%2?"#0f7a41":"#12894a"}"/>`}
- $("pitchSvg").innerHTML=`<rect width="${W}" height="${H}" fill="#0b5f33"/>${g}<g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3"><polygon points="${tl+20},6 ${tr-20},6 ${W+200},${H+40} ${-200},${H+40}"/><line x1="${W/2}" y1="6" x2="${W/2}" y2="${H}"/><ellipse cx="${W/2}" cy="${H*.55}" rx="170" ry="52"/></g><circle cx="${W/2}" cy="${H*.55}" r="5" fill="#fff"/><rect width="${W}" height="40" fill="url(#fade)"/><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051a10"/><stop offset="1" stop-color="#051a10" stop-opacity="0"/></linearGradient></defs>`}
+/* club crests, generated from the name */
+const PAL=[["#0b4f2e","#ffffff"],["#b3121c","#ffffff"],["#0d2c6c","#f2c200"],["#16181a","#ffffff"],["#6b0f1a","#e9c46a"],["#1d4ed8","#ffffff"],["#f97316","#16181a"],["#065f46","#facc15"],["#7a1f5c","#ffffff"],["#0e7490","#ffffff"],["#3f3f46","#f59e0b"],["#a16207","#ffffff"]];
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const ini=n=>{const w=String(n).split(/\s+/).filter(x=>x&&!/^(fc|ec|de|do|da|dos|das|e|clube|esporte|associação|atlético)$/i.test(x));return ((w[0]||n)[0]+(w[1]?w[1][0]:"")).toUpperCase()};
+function crest(name,cls){const h=hash(name),[a,b]=PAL[h%PAL.length],pat=(h>>>4)%4,id="c"+h.toString(36);
+ const sh="M20 2 L37 7 V22 C37 32 29 39 20 42 C11 39 3 32 3 22 V7 Z";
+ const fill=pat===0?`<rect width="40" height="44" fill="${a}"/>`:pat===1?`<rect width="40" height="44" fill="${a}"/><rect x="8" width="6" height="44" fill="${b}" opacity=".9"/><rect x="26" width="6" height="44" fill="${b}" opacity=".9"/>`:pat===2?`<rect width="40" height="44" fill="${a}"/><rect x="20" width="20" height="44" fill="${b}"/>`:`<rect width="40" height="44" fill="${a}"/><path d="M0 30 L40 10 V20 L0 40Z" fill="${b}"/>`;
+ return `<svg class="crest ${cls||""}" viewBox="0 0 40 44" aria-hidden="true"><defs><clipPath id="${id}"><path d="${sh}"/></clipPath></defs><g clip-path="url(#${id})">${fill}</g><path d="${sh}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/>${pat!==0?`<circle cx="20" cy="21" r="10" fill="${pat===3?a:b}" stroke="${pat===3?b:a}" stroke-width="1.5"/>`:""}<text x="20" y="25.5" text-anchor="middle" font-family="Barlow Semi Condensed,Barlow,sans-serif" font-weight="700" font-size="${ini(name).length>1?12:14}" fill="${pat===0?b:pat===3?b:a}">${esc(ini(name))}</text></svg>`}
 
-function all(){return [...shared,...local,...SAMPLE].filter(p=>p&&p.data&&parse(p.data)>=today).sort((a,b)=>parse(a.data)-parse(b.data)||String(a.hora).localeCompare(String(b.hora)))}
-function match(p,skipMod){const q=norm(st.q);return (skipMod||!st.mod||p.mod===st.mod)&&(!st.uf||p.uf===st.uf)&&(!st.gen||p.gen===st.gen)&&(!st.cat||(p.cat||[]).includes(st.cat))&&(!st.free||!(Number(p.custo)>0))&&(!st.fav||favs.has(p.id))&&(!st.per||days(p)<=st.per)&&(!q||norm([p.clube,p.cidade,p.local,p.uf,p.mod].join(" ")).includes(q))}
-function strip(){const a=all();$("strip").innerHTML=[["",null],...MN.map(m=>[m,MODS[m]])].map(([m,o])=>{const n=a.filter(p=>(!m||p.mod===m)&&match(p,true)).length;return `<button type="button" class="sp" data-m="${esc(m)}" aria-pressed="${st.mod===m}" style="--c:${o?o.c:"#0a2c1b"}"><span class="ic">${icon(o?o.k:"ball","")}</span><span><b>${m?esc(m):"Todas"}</b><small>${n} ${n===1?"peneira":"peneiras"}</small></span></button>`}).join("")}
-function card(p,i){const d=parse(p.data),n=days(p),o=MODS[p.mod]||MODS["Futebol de campo"],open=openId===p.id,fav=favs.has(p.id);
- const mon=d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),wd=d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");
+const all=()=>[...shared,...local,...SAMPLE].filter(p=>p&&p.data&&parse(p.data)>=today);
+const days=p=>Math.round((parse(p.data)-today)/864e5);
+function ok(p,skip){const q=norm(st.q);
+ return (skip==="mod"||!st.mod||p.mod===st.mod)&&(skip==="uf"||!st.uf||p.uf===st.uf)&&(skip==="cat"||!st.cats.size||(p.cat||[]).some(c=>st.cats.has(c)))&&(skip==="gen"||!st.gens.size||st.gens.has(p.gen))&&(!st.yr||fits(p,st.yr))&&(!st.free||!(Number(p.custo)>0))&&(!st.fav||favs.has(p.id))&&(skip==="day"||!st.day||p.data===st.day)&&(!q||norm([p.clube,p.cidade,p.local,p.uf,p.mod].join(" ")).includes(q))}
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?"publicada hoje":d===1?"publicada ontem":"publicada há "+d+" dias"};
+const status=p=>{const n=days(p);if(p.vagas&&p.vagas<=30)return ["Poucas vagas","w"];if(/local/i.test(p.insc||""))return ["Inscrição no local","nl"];return ["Inscrições abertas",""]};
+const dayName=s=>{const d=parse(s),n=Math.round((d-today)/864e5);const f=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});return n===0?"Hoje · "+f:n===1?"Amanhã · "+f:f.charAt(0).toUpperCase()+f.slice(1)};
+
+function rowH(p){const [s,c]=status(p),fav=favs.has(p.id);
+ return `<div class="row${selId===p.id?" sel":""}" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.clube)}, ${esc(p.cidade)}"><div class="tm">${esc(p.hora)}<small>${esc(p.uf)}</small></div>${crest(p.clube)}
+ <div class="rc"><div class="nm">${esc(p.clube)}</div><div class="mt"><span class="sp"><i style="background:${MC[p.mod]||"#888"}"></i>${esc(p.mod)}</span> · ${esc(p.gen)} · ${(p.cat||[]).map(esc).join(", ")}</div><div class="mt">${esc(p.cidade)}, ${esc(p.uf)} · ${ago(p.pub||Date.now())}</div></div>
+ <div class="rr"><span class="pr ${Number(p.custo)>0?"":"free"}">${esc(money(p.custo))}</span><span class="st ${c}">${s}</span><button type="button" class="fav" data-f="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Remover das salvas":"Salvar"}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5l-5.5 2.9 1-6.3L3 9.7l6.2-.9z"/></svg></button></div></div>`}
+
+function render(){
+ const rows=all().filter(p=>ok(p));
+ rows.sort(st.sort==="n"?(a,b)=>(b.pub||0)-(a.pub||0):(a,b)=>parse(a.data)-parse(b.data)||String(a.hora).localeCompare(b.hora));
+ $("ttl").textContent=st.mod?"Peneiras de "+st.mod.toLowerCase():"Peneiras abertas";
+ $("sub").textContent=rows.length+(rows.length===1?" peneira":" peneiras")+(st.uf?" em "+st.uf:" no Brasil")+(st.day?" em "+parse(st.day).toLocaleDateString("pt-BR"):"");
+ const ch=[];if(st.uf)ch.push(["uf",st.uf]);for(const c of st.cats)ch.push(["cat",c]);for(const g of st.gens)ch.push(["gen",g]);if(st.yr)ch.push(["yr","Nascido em "+st.yr]);if(st.free)ch.push(["free","Gratuitas"]);if(st.fav)ch.push(["fav","Salvas"]);if(st.day)ch.push(["day",parse(st.day).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})]);if(st.q)ch.push(["q","“"+st.q+"”"]);
+ $("chips").innerHTML=ch.map(([k,v])=>`<span class="chip">${esc(v)}<button type="button" class="lnk" data-rm="${k}" data-v="${esc(v)}" aria-label="Remover filtro ${esc(v)}"><b>×</b></button></span>`).join("");
+ $("fN").textContent=ch.length?"("+ch.length+")":"";
+ const shown=rows.slice(0,limit);let h="";
+ if(!rows.length)h=`<div class="box empty"><b>Nenhuma peneira encontrada</b>Tente tirar algum filtro ou buscar outra cidade.<br><br><button class="bt" type="button" id="eClr">Limpar filtros</button></div>`;
+ else if(st.sort==="n")h=`<div class="box day">${shown.map(rowH).join("")}</div>`;
+ else{const g={};for(const p of shown)(g[p.data]=g[p.data]||[]).push(p);for(const d of Object.keys(g))h+=`<div class="box day"><div class="dh">${esc(dayName(d))}<span>${g[d].length} ${g[d].length===1?"peneira":"peneiras"}</span></div>${g[d].map(rowH).join("")}</div>`}
+ if(rows.length>limit)h+=`<button class="more" type="button" id="more">Mostrar mais ${Math.min(30,rows.length-limit)} de ${rows.length-limit}</button>`;
+ $("list").innerHTML=h;
+ side();tabs();cal();$("favN").textContent=favs.size||"";}
+
+function tabs(){const a=all();$("tabs").innerHTML=[["",""],...MODS].map(([m,c])=>{const n=a.filter(p=>(!m||p.mod===m)&&ok(p,"mod")).length;return `<button class="tab" role="tab" type="button" data-m="${esc(m)}" aria-selected="${st.mod===m}">${c?`<i class="dot" style="background:${c}"></i>`:""}${m||"Todas"} <em>${n}</em></button>`}).join("")}
+function side(){const a=all();
+ $("fCat").innerHTML=CATS.map(c=>{const n=a.filter(p=>ok(p,"cat")&&(p.cat||[]).includes(c)).length,b=born(c);return `<label class="ck"><input type="checkbox" data-c="${c}"${st.cats.has(c)?" checked":""}><span>${c}${b?` <em>${b[0]}–${String(b[1]).slice(2)}</em>`:""}</span><em>${n}</em></label>`}).join("");
+ $("fGen").innerHTML=GENS.map(g=>{const n=a.filter(p=>ok(p,"gen")&&p.gen===g).length;return `<label class="ck"><input type="checkbox" data-g="${g}"${st.gens.has(g)?" checked":""}><span>${g}</span><em>${n}</em></label>`}).join("")}
+function cal(){const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;
+ {const t=first.toLocaleDateString("pt-BR",{month:"long"});$("cM").textContent=t.charAt(0).toUpperCase()+t.slice(1)+" "+y}
+ const set={};for(const p of all())if(ok(p,"day"))set[p.data]=(set[p.data]||0)+1;
+ let h=["S","T","Q","Q","S","S","D"].map(w=>`<span class="w">${w}</span>`).join("")+"<span></span>".repeat(off);
+ for(let d=1;d<=dim;d++){const ds=ymd(new Date(y,m,d)),past=new Date(y,m,d)<today,n=set[ds];h+=`<button type="button" data-d="${ds}" class="${n?"has":""}${ds===ymd(today)?" td":""}${st.day===ds?" on":""}"${past||!n?" disabled":""} aria-label="${d}${n?", "+n+" peneiras":""}">${d}</button>`}
+ $("cg").innerHTML=h;$("cPrev").disabled=y===today.getFullYear()&&m===today.getMonth()}
+
+/* drawer */
+let lastFocus=null;
+function openDr(title,html){lastFocus=document.activeElement;$("drT").textContent=title;$("drB").innerHTML=html;$("dr").classList.add("on");$("ov").classList.add("on");$("drX").focus()}
+function closeDr(){$("dr").classList.remove("on");$("ov").classList.remove("on");$("side").classList.remove("on");if(selId){selId=null;render()}lastFocus?.focus?.()}
+function detail(id){const p=all().find(x=>x.id===id);if(!p)return;selId=id;render();const d=parse(p.data),[s]=status(p);
  const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.local+", "+p.cidade+" - "+p.uf);
- return `<article class="tk" style="--c:${o.c};--i:${Math.min(i,10)}"><div class="tk-top">${icon(o.k,"sic")}<span>${esc(p.mod)} <span class="g">· ${esc(p.gen)}</span></span><button type="button" class="fav" data-f="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"Remover das salvas":"Salvar peneira"}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5l-5.5 2.9 1-6.3L3 9.7l6.2-.9z"/></svg></button></div>
- <div class="tk-main"><div class="date"><span class="d disp">${d.getDate()}</span><span class="m">${esc(mon)}</span><span class="h">${esc(wd)} · ${esc(p.hora)}</span></div><div><h3 class="disp">${esc(p.clube)}</h3><p class="where">${esc(p.cidade)}, ${esc(p.uf)}</p><div class="tags">${(p.cat||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join("")}${p.ex?'<span class="tag ex">Exemplo</span>':""}</div></div></div>
- <div class="perf"></div><div class="tk-foot"><span class="cost ${Number(p.custo)>0?"":"free"}">${esc(money(p.custo))}</span>${p.vagas?`<span class="cd">${esc(p.vagas)} vagas</span>`:""}<span class="cd ${n<=3?"soon":""}">${n===0?"É hoje!":n===1?"Amanhã":"Faltam "+n+" dias"}</span><button type="button" class="more" data-o="${esc(p.id)}" aria-expanded="${open}">Detalhes<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button></div>
- <div class="det ${open?"open":""}"><div><dl><dt>Local</dt><dd>${esc(p.local)}</dd><dt>Contato</dt><dd>${esc(p.contato||"Não informado")}</dd><dt>Observações</dt><dd>${esc(p.obs||"Nenhuma")}</dd></dl><div class="acts"><a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">Ver no mapa</a><button type="button" class="btn line" data-copy="${esc(p.id)}">Copiar informações</button></div></div></div></article>`}
-function render(){const rows=all().filter(p=>match(p));
- $("count").textContent=rows.length?(rows.length===1?"1 peneira encontrada":rows.length+" peneiras encontradas"):"Nenhuma peneira";
- const bits=[st.mod,st.uf,st.cat,st.gen,st.free&&"gratuitas",st.q&&`"${st.q}"`].filter(Boolean);
- $("sub").textContent=bits.length?"Filtrando por "+bits.join(", ")+".":"Ordenadas da mais próxima para a mais distante.";
- $("favN").textContent=favs.size?"("+favs.size+")":"";
- $("list").innerHTML=rows.length?rows.map(card).join(""):`<div class="empty">${icon("ball","").replace('style="color:#fff"','style="color:var(--mut)"')}<b>Nenhuma peneira com esses filtros</b>Tente outra modalidade, outro estado ou limpe os filtros.<br><br><button class="btn" type="button" id="emptyClr">Limpar filtros</button></div>`;
- strip();}
-function counters(){const a=all(),v={open:a.length,week:a.filter(p=>days(p)<=7).length,cities:new Set(a.map(p=>p.cidade+p.uf)).size,free:a.filter(p=>!(Number(p.custo)>0)).length};
- for(const el of document.querySelectorAll("[data-count]")){const to=v[el.dataset.count];if(RM){el.textContent=to;continue}const t0=performance.now(),from=Number(el.textContent)||0;const step=t=>{const k=Math.min(1,(t-t0)/1400),e=1-(1-k)**3;el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
-function syncUI(){$("sMod").value=st.mod;$("sUf").value=st.uf;$("fUf").value=st.uf;$("fCat").value=st.cat;$("fGen").value=st.gen;$("fFree").checked=st.free;$("fFav").checked=st.fav;$("q").value=st.q;for(const b of $("tabs").children)b.setAttribute("aria-pressed",String(Number(b.dataset.p)===st.per))}
-const go=()=>$("peneiras").scrollIntoView({behavior:RM?"auto":"smooth"});
-let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)};
+ openDr("Peneira",`<div class="dtop">${crest(p.clube)}<div><h2>${esc(p.clube)}</h2><p><span class="sp"><i style="background:${MC[p.mod]||"#888"}"></i>${esc(p.mod)}</span> · ${esc(p.gen)}</p></div></div>
+ <div class="kv"><div><small>Data</small><b>${esc(d.toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}))}</b></div><div><small>Horário</small><b>${esc(p.hora)}</b></div><div><small>Custo</small><b>${esc(money(p.custo))}</b></div><div><small>Vagas</small><b>${p.vagas?esc(p.vagas):"Não informado"}</b></div></div>
+ <div class="sec"><h3>Categorias e anos de nascimento</h3><div class="cats">${(p.cat||[]).map(c=>`<span>${catLabel(c)}</span>`).join("")}</div></div>
+ <div class="sec"><h3>Local</h3><p>${esc(p.local)}<br>${esc(p.cidade)}, ${esc(p.uf)}</p></div>
+ <div class="sec"><h3>Como se inscrever</h3><p>${esc(p.insc||"Não informado")}${p.contato?"<br>Contato: "+esc(p.contato):""}</p></div>
+ ${p.obs?`<div class="sec"><h3>Observações do organizador</h3><p>${esc(p.obs)}</p></div>`:""}
+ <div class="acts"><a class="bt p" href="${esc(maps)}" target="_blank" rel="noopener">Ver no mapa</a><button class="bt" type="button" data-copy="${esc(p.id)}">Copiar dados</button><button class="bt" type="button" data-f2="${esc(p.id)}">${favs.has(p.id)?"Salva ✓":"Salvar"}</button><button class="bt" type="button" data-share="${esc(p.id)}">Mandar no WhatsApp</button></div>
+ <div class="src">${esc(s)} · ${ago(p.pub||Date.now())} · Fonte: ${esc(p.fonte||"Enviado pelo organizador")}${p.ex?" · anúncio de demonstração":""}<br><br><button type="button" data-rep>Denunciar anúncio</button></div>`)}
+const txt=p=>`Peneira ${p.clube} (${p.mod}, ${p.gen})\n${parse(p.data).toLocaleDateString("pt-BR")} às ${p.hora}\n${p.local}, ${p.cidade} - ${p.uf}\nCategorias: ${(p.cat||[]).join(", ")}\n${money(p.custo)}${p.insc?"\nInscrição: "+p.insc:""}${p.contato?"\nContato: "+p.contato:""}`;
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)};
+const togFav=id=>{const on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set("revela.favs",[...favs]);toast(on?"Peneira salva":"Removida das salvas");return on};
 
-$("sForm").addEventListener("submit",e=>{e.preventDefault();st.q=$("q").value.trim();st.mod=$("sMod").value;st.uf=$("sUf").value;syncUI();render();go()});
-$("strip").addEventListener("click",e=>{const b=e.target.closest(".sp");if(!b)return;st.mod=b.dataset.m;syncUI();render()});
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.per=Number(b.dataset.p);syncUI();render()});
-for(const [id,k] of [["fUf","uf"],["fCat","cat"],["fGen","gen"]])$(id).addEventListener("change",()=>{st[k]=$(id).value;syncUI();render()});
+$("drB").addEventListener("click",async e=>{const t=e.target;
+ if(t.dataset.copy){const p=all().find(x=>x.id===t.dataset.copy);try{await navigator.clipboard.writeText(txt(p));toast("Dados copiados")}catch(err){toast("Não foi possível copiar")}}
+ if(t.dataset.f2){const on=togFav(t.dataset.f2);t.textContent=on?"Salva ✓":"Salvar";render()}
+ if(t.dataset.share){const p=all().find(x=>x.id===t.dataset.share);const a=document.createElement("a");a.href="https://wa.me/?text="+encodeURIComponent(txt(p));a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+ if("rep" in t.dataset){t.outerHTML="<span>Obrigado. O anúncio foi marcado para revisão.</span>"}});
+
+/* add form */
+const formH=()=>`<form class="f" id="addForm">
+ <label class="full">Clube ou escolinha *<input id="a_clube" required maxlength="80"></label>
+ <label>Modalidade *<select id="a_mod">${MODS.map(([m])=>`<option>${m}</option>`).join("")}</select></label>
+ <label>Gênero<select id="a_gen">${GENS.map(g=>`<option>${g}</option>`).join("")}</select></label>
+ <label>Cidade *<input id="a_cid" required maxlength="60"></label>
+ <label>Estado *<select id="a_uf">${UFS.map(u=>`<option${u==="SP"?" selected":""}>${u}</option>`).join("")}</select></label>
+ <label class="full">Local *<input id="a_loc" required maxlength="120" placeholder="Ex.: CT do clube, Rua das Palmeiras, 200"></label>
+ <label>Data *<input id="a_data" type="date" required min="${ymd(today)}"></label>
+ <label>Horário *<input id="a_hora" type="time" required value="08:00"></label>
+ <label class="full">Categorias *<input id="a_cat" required maxlength="80" placeholder="Sub-13, Sub-15"></label>
+ <label>Custo em R$<input id="a_custo" type="number" min="0" value="0"></label>
+ <label>Vagas<input id="a_vagas" type="number" min="0" placeholder="Opcional"></label>
+ <label>Como se inscrever<select id="a_insc"><option>No local</option><option>Formulário online</option><option>WhatsApp</option></select></label>
+ <label>Contato<input id="a_cont" maxlength="100" placeholder="Telefone ou perfil"></label>
+ <label class="full">Documentos e observações<textarea id="a_obs" maxlength="400"></textarea></label>
+ <p class="msg" id="aMsg"></p>
+ <div class="acts"><button class="bt" type="button" id="aCancel">Cancelar</button><button class="bt p" type="submit">Publicar</button></div></form>`;
+function openAdd(){openDr("Publicar peneira",formH());
+ $("aCancel").addEventListener("click",closeDr);
+ $("addForm").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim();
+  const cat=v("a_cat").split(",").map(s=>s.trim()).filter(Boolean).slice(0,8);
+  if(!v("a_data")||parse(v("a_data"))<today){$("aMsg").textContent="Escolha uma data a partir de hoje.";return}
+  if(!cat.length){$("aMsg").textContent="Informe ao menos uma categoria.";return}
+  const p={clube:v("a_clube"),mod:v("a_mod"),gen:v("a_gen"),cidade:v("a_cid"),uf:v("a_uf"),local:v("a_loc"),data:v("a_data"),hora:v("a_hora"),cat,custo:Math.max(0,Number(v("a_custo"))||0),vagas:Number(v("a_vagas"))||null,insc:v("a_insc"),contato:v("a_cont"),obs:v("a_obs"),pub:Date.now(),fonte:"Enviado pelo organizador"};
+  const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{if(db)await db.doc("peneiras/"+id).set(p);else{local.unshift({...p,id});store.set("revela.local",local)}
+   closeDr();clear();toast("Peneira publicada")}catch(err){$("aMsg").textContent=err&&err.code==="quota_exceeded"?"O espaço para anúncios está cheio.":"Não foi possível publicar. Você precisa de permissão de edição neste site."}})}
+
+/* events */
+const clear=()=>{Object.assign(st,{q:"",mod:"",uf:"",yr:0,free:false,fav:false,day:""});st.cats.clear();st.gens.clear();$("q").value="";$("fUf").value="";$("fYr").value="";$("fFree").checked=$("fFav").checked=false;limit=30;render()};
+$("fUf").innerHTML+=UFS.map(u=>`<option>${u}</option>`).join("");
+let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=$("q").value.trim();limit=30;render()},150)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;st.mod=b.dataset.m;limit=30;render()});
+$("fUf").addEventListener("change",()=>{st.uf=$("fUf").value;render()});
+$("fCat").addEventListener("change",e=>{const c=e.target.dataset.c;e.target.checked?st.cats.add(c):st.cats.delete(c);render()});
+$("fGen").addEventListener("change",e=>{const g=e.target.dataset.g;e.target.checked?st.gens.add(g):st.gens.delete(g);render()});
+$("fYr").addEventListener("input",()=>{const y=Number($("fYr").value);st.yr=y>=1950&&y<=YEAR-3?y:0;const age=YEAR-y;$("yrHint").textContent=st.yr?`Faz ${age} anos em ${YEAR}: ${age<=20?"categoria Sub-"+[7,9,11,13,15,17,20].find(v=>age<=v):"adulto"}.`:"Mostra só as peneiras em que o atleta pode jogar.";render()});
 $("fFree").addEventListener("change",()=>{st.free=$("fFree").checked;render()});
 $("fFav").addEventListener("change",()=>{st.fav=$("fFav").checked;render()});
-const clear=()=>{Object.assign(st,{q:"",mod:"",uf:"",cat:"",gen:"",per:0,free:false,fav:false});syncUI();render()};
-$("clear").addEventListener("click",clear);
-$("list").addEventListener("click",async e=>{
- if(e.target.closest("#emptyClr"))return clear();
- const f=e.target.closest(".fav");if(f){const id=f.dataset.f,on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set("revela.favs",[...favs]);f.setAttribute("aria-pressed",String(on));f.classList.remove("bump");void f.offsetWidth;f.classList.add("bump");$("favN").textContent=favs.size?"("+favs.size+")":"";toast(on?"Peneira salva. Veja todas em Salvas.":"Removida das salvas.");if(st.fav)setTimeout(render,450);return}
- const m=e.target.closest(".more");if(m){const id=m.dataset.o,det=m.closest(".tk").querySelector(".det"),on=!det.classList.contains("open");det.classList.toggle("open",on);m.setAttribute("aria-expanded",String(on));openId=on?id:null;return}
- const c=e.target.closest("[data-copy]");if(c){const p=all().find(x=>x.id===c.dataset.copy);if(!p)return;const txt=`Peneira ${p.clube} (${p.mod}, ${p.gen})\n${parse(p.data).toLocaleDateString("pt-BR")} às ${p.hora}\n${p.local}, ${p.cidade} - ${p.uf}\nCategorias: ${(p.cat||[]).join(", ")}\n${money(p.custo)}${p.contato?"\nContato: "+p.contato:""}`;
-  try{await navigator.clipboard.writeText(txt);toast("Informações copiadas.")}catch(err){toast("Não foi possível copiar neste navegador.")}}});
+$("sort").addEventListener("change",()=>{st.sort=$("sort").value;render()});
+$("clr").addEventListener("click",clear);
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const k=b.dataset.rm,v=b.dataset.v;
+ if(k==="uf"){st.uf="";$("fUf").value=""}else if(k==="cat")st.cats.delete(v);else if(k==="gen")st.gens.delete(v);else if(k==="yr"){st.yr=0;$("fYr").value=""}else if(k==="free"){st.free=false;$("fFree").checked=false}else if(k==="fav"){st.fav=false;$("fFav").checked=false}else if(k==="day")st.day="";else if(k==="q"){st.q="";$("q").value=""}render()});
+$("list").addEventListener("click",e=>{if(e.target.closest("#eClr"))return clear();if(e.target.closest("#more")){limit+=30;return render()}
+ const f=e.target.closest(".fav");if(f){togFav(f.dataset.f);return render()}
+ const r=e.target.closest(".row");if(r)detail(r.dataset.id)});
+$("list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")&&e.target===r){e.preventDefault();detail(r.dataset.id)}});
+$("cg").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b||b.disabled)return;st.day=st.day===b.dataset.d?"":b.dataset.d;st.sort="d";$("sort").value="d";render();if(innerWidth<1100)$("lista").scrollIntoView()});
+$("cPrev").addEventListener("click",()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);cal()});
+$("cNext").addEventListener("click",()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);cal()});
+for(const b of document.querySelectorAll("[data-add]"))b.addEventListener("click",openAdd);
+$("drX").addEventListener("click",closeDr);$("ov").addEventListener("click",closeDr);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&($("dr").classList.contains("on")||$("side").classList.contains("on")))closeDr()});
+$("fOpen").addEventListener("click",()=>{$("side").classList.add("on");$("ov").classList.add("on")});
+$("home").addEventListener("click",e=>{e.preventDefault();clear();scrollTo(0,0)});
+const foot=(id,arr,fn)=>{$(id).innerHTML=arr.map(v=>`<button type="button">${esc(v)}</button>`).join("");$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;clear();fn(b.textContent);render();$("lista").scrollIntoView()})};
+foot("ftUf",["SP","RJ","MG","RS","PR","SC","PE","BA","CE","GO","DF","AM","PA","MS"],v=>{st.uf=v;$("fUf").value=v});
+foot("ftMod",MODS.map(m=>m[0]),v=>{st.mod=v});
+foot("ftCat",CATS,v=>{st.cats.add(v)});
+for(const el of document.querySelectorAll(".yy"))el.textContent=YEAR;$("g15").textContent=(YEAR-15)+" e "+(YEAR-14);
+render();
 
-/* category board */
-const catOf=y=>{const age=YEAR-y,n=[7,9,11,13,15,17,20].find(v=>age<=v);return {age,c:n?"Sub-"+n:"Adulto"}};
-let lastCat="";
-function setYear(y,from){y=Math.round(y);const r=$("yrRange");if(from!=="in")$("yrIn").value=y;if(from!=="range")r.value=Math.min(Math.max(y,r.min),r.max);r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min)*100)+"%");
- const {age,c}=catOf(y),big=$("catBig");if(!y||age<4||age>70){$("catSub").textContent="Digite um ano entre 1955 e "+(YEAR-4)+".";return}
- if(c!==lastCat){big.textContent=c;big.classList.remove("flip");void big.offsetWidth;big.classList.add("flip");lastCat=c}
- const n=all().filter(p=>(p.cat||[]).includes(c)).length;
- $("catSub").textContent=`Nascido em ${y}, completa ${age} anos em ${YEAR}. ${n} ${n===1?"peneira aberta":"peneiras abertas"} para ${c}.`;
- $("useCat").textContent="Ver peneiras "+c}
-$("yrRange").addEventListener("input",e=>setYear(Number(e.target.value),"range"));
-$("yrIn").addEventListener("input",e=>{const v=Number(e.target.value);if(v>1900)setYear(v,"in")});
-$("useCat").addEventListener("click",()=>{const y=Number($("yrIn").value);if(!y)return;st.cat=catOf(y).c;syncUI();render();go()});
-setYear(YEAR-14);
-
-/* checklist */
-let kit=store.get("revela.kit",[]);
-function drawKit(){$("kit").innerHTML=KIT.map((k,i)=>`<label><input type="checkbox" data-k="${i}"${kit.includes(i)?" checked":""}><span>${esc(k)}</span></label>`).join("");$("kitBar").style.width=(kit.length/KIT.length*100)+"%"}
-$("kit").addEventListener("change",e=>{const i=Number(e.target.dataset.k);kit=e.target.checked?[...kit,i]:kit.filter(x=>x!==i);store.set("revela.kit",kit);$("kitBar").style.width=(kit.length/KIT.length*100)+"%";if(kit.length===KIT.length)toast("Tudo pronto. Boa peneira!")});
-drawKit();
-
-/* modal */
-const modal=$("modal");let lastFocus=null;
-const openM=()=>{lastFocus=document.activeElement;modal.classList.add("on");$("aMsg").textContent="";setTimeout(()=>$("a_clube").focus(),50)};
-const closeM=()=>{modal.classList.remove("on");lastFocus?.focus?.()};
-for(const b of document.querySelectorAll("[data-add]"))b.addEventListener("click",openM);
-$("cancel").addEventListener("click",closeM);
-modal.addEventListener("click",e=>{if(e.target===modal)closeM()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("on"))closeM()});
-$("addForm").addEventListener("submit",async e=>{e.preventDefault();
- const cat=$("a_cat").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,8);
- if(!$("a_data").value||parse($("a_data").value)<today){$("aMsg").textContent="Escolha uma data a partir de hoje.";return}
- if(!cat.length){$("aMsg").textContent="Informe ao menos uma categoria.";return}
- const p={clube:$("a_clube").value.trim(),mod:$("a_mod").value,gen:$("a_gen").value,cidade:$("a_cid").value.trim(),uf:$("a_uf").value,local:$("a_loc").value.trim(),data:$("a_data").value,hora:$("a_hora").value,cat,custo:Math.max(0,Number($("a_custo").value)||0),vagas:Number($("a_vagas").value)||null,contato:$("a_cont").value.trim(),obs:$("a_obs").value.trim(),criado:Date.now()};
- const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- try{if(db){await db.doc("peneiras/"+id).set(p)}else{local.unshift({...p,id});store.set("revela.local",local);render();counters()}
-  e.target.reset();$("a_hora").value="08:00";$("a_custo").value="0";closeM();toast("Peneira publicada!");clear();go()}
- catch(err){$("aMsg").textContent=err&&err.code==="quota_exceeded"?"O espaço de peneiras está cheio. Avise o responsável pelo site.":"Não foi possível publicar. Você precisa de permissão para editar este site."}});
-
-/* header + reveal */
-const hdr=$("hdr");const onScroll=()=>hdr.classList.toggle("solid",scrollY>40);addEventListener("scroll",onScroll,{passive:true});onScroll();
-if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}},{rootMargin:"0px 0px -8% 0px"});for(const el of document.querySelectorAll(".rv")){if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in");else io.observe(el)}}
-else for(const el of document.querySelectorAll(".rv"))el.classList.add("in");
-
-render();counters();
-
-/* shared data */
+/* shared listings */
 (async()=>{try{db=await window.claude?.use?.("db");if(!db)return;
- db.collection("peneiras").onSnapshot(snap=>{shared=[];for(const d of snap.docs){const v=d.data();if(v&&v.clube&&v.data)shared.push({...v,id:d.id,ex:false,cat:Array.isArray(v.cat)?v.cat.map(String):[]})}render();counters()},()=>{});
+ db.collection("peneiras").onSnapshot(snap=>{shared=[];for(const d of snap.docs){const v=d.data();if(v&&v.clube&&v.data)shared.push({...v,id:d.id,ex:false,cat:Array.isArray(v.cat)?v.cat.map(String):[]})}render()},()=>{});
 }catch(e){db=null}})();
 }
 </script>
