@@ -5,7 +5,10 @@
 const UA = 'ArgusProspeccao/1.0 (plataforma de prospeccao geolocalizada)'
 const NOMINATIM = 'https://nominatim.openstreetmap.org'
 // servidores públicos do Overpass: consultados ao mesmo tempo, vale o primeiro que responder
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
+// respostas de servidor sobrecarregado: vale tentar de novo depois de uma pausa curta
+const BUSY = new Set([429, 502, 503, 504])
+const sleep = (ms, signal) => new Promise(resolve => { const t = setTimeout(resolve, ms); signal?.addEventListener('abort', () => { clearTimeout(t); resolve() }) })
 
 async function fetchJson(url, options = {}, timeoutMs = 20000, outer = null) {
   const ctrl = new AbortController()
@@ -68,12 +71,25 @@ export async function searchPlaces({ areas, segments, allBusiness, limit = 2500,
   const ql = `[out:json][timeout:${serverTimeout}];(${parts.join('')});out center tags ${limit};`
   // todos os servidores ao mesmo tempo: o primeiro que responder vence e os outros são cancelados
   const race = new AbortController()
+  const started = Date.now()
   const ask = async endpoint => {
-    const data = await fetchJson(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `data=${encodeURIComponent(ql)}`,
-    }, deadlineMs, race.signal)
+    let data
+    // até 3 tentativas por servidor quando ele responde "sobrecarregado", sem passar do prazo total
+    for (let attempt = 0; ; attempt++) {
+      const left = deadlineMs - (Date.now() - started)
+      try {
+        data = await fetchJson(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `data=${encodeURIComponent(ql)}`,
+        }, left, race.signal)
+        break
+      } catch (err) {
+        const pause = 800 * (attempt + 1) + Math.random() * 400
+        if (!BUSY.has(err.status) || attempt >= 2 || race.signal.aborted || left - pause < 4000) throw err
+        await sleep(pause, race.signal)
+      }
+    }
     if (data.remark && /error|timed out|timeout/i.test(data.remark) && !(data.elements || []).length) {
       throw new Error(`OpenStreetMap: ${data.remark.slice(0, 120)}`)
     }
@@ -84,6 +100,8 @@ export async function searchPlaces({ areas, segments, allBusiness, limit = 2500,
     return (data.elements || []).map(normalizePlace).filter(Boolean)
   } catch (err) {
     const reasons = err.errors || [err]
+    const busy = reasons.find(e => BUSY.has(e.status))
+    if (busy && reasons.every(e => BUSY.has(e.status) || e.name === 'AbortError')) throw new Error(`OpenStreetMap sobrecarregado no momento (erro ${busy.status})`)
     const msg = reasons.map(e => (e.name === 'AbortError' ? 'tempo esgotado' : e.message)).find(m => m && m !== 'tempo esgotado')
     throw new Error(msg || 'OpenStreetMap: tempo esgotado')
   } finally {
