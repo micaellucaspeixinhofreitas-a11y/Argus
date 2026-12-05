@@ -5,6 +5,8 @@ import * as tomtom from './providers/tomtom.js'
 import { resolveSegments, ALL_BUSINESS } from './segments.js'
 import { creditStatus, tierFor, searchCost, MAX_PER_SEARCH } from './credits.js'
 import { parseQualification, qualify, CRITERIA } from './qualify.js'
+import { citiesFor, citiesFromOsm, isLargePlace, brState } from './regions.js'
+import { fetchJson as osmFetch } from './providers/osm.js'
 
 export const LIMITS = { maxAreas: 10, minRadiusKm: 0.2, maxRadiusKm: 15, maxSegments: 8 }
 
@@ -43,7 +45,7 @@ export async function geocode(q, country) {
         and created_at > now() - interval '30 days' order by id limit 6`,
     [term, country || '']
   )
-  if (cached.rows.length) return cached.rows
+  if (cached.rows.length) return cached.rows.map(r => withRegion(r, term, country))
   const results = await provider().geocode(term, country)
   for (const r of results) {
     await query(
@@ -52,7 +54,22 @@ export async function geocode(q, country) {
       [term, country || '', r.display_name, r.lat, r.lng, JSON.stringify(r.bbox), r.kind]
     )
   }
-  return results
+  return results.map(r => withRegion(r, term, country))
+}
+
+// estado/região: indica as maiores cidades para buscar (o centro da região costuma ser zona rural)
+function withRegion(r, term, country) {
+  if (!isLargePlace(r)) return r
+  const known = citiesFor({ query: term, place: r, country })
+  return { ...r, large: true, ...(known ? { region: known.region, cities: known.cities } : {}) }
+}
+
+// Localidade grande (estado, região): vira várias áreas, uma em cada cidade principal
+const REGION_RADIUS_KM = 6
+async function regionAreas(query, country, place) {
+  let found = citiesFor({ query, place, country })
+  if (!found && isLargePlace(place)) found = await citiesFromOsm(place, osmFetch).catch(() => null)
+  return found
 }
 
 const haversine = (lat1, lng1, lat2, lng2) => {
@@ -91,12 +108,23 @@ export async function runMapping(user, input) {
   const startedAt = Date.now()
   const config = parseConfig(input)
 
-  // Sem áreas no mapa: usa a localidade informada como área central
+  // Sem áreas no mapa: usa a localidade informada. Cidade/bairro → área no centro;
+  // estado ou região grande → uma área em cada cidade principal (o centro geográfico é zona rural)
+  let region = null
   if (!config.areas.length) {
     if (!config.locality) fail(400, 'Selecione ao menos uma área no mapa ou informe uma localidade.')
-    const [place] = await geocode(config.locality, config.country)
-    if (!place) fail(404, 'Localidade não encontrada no país selecionado.')
-    config.areas.push({ lat: Number(place.lat), lng: Number(place.lng), radiusKm: config.radiusKm, label: place.display_name.split(',').slice(0, 2).join(',') })
+    const knownState = config.country === 'BR' && brState(config.locality)
+    const [place] = await geocode(config.locality, config.country).catch(err => { if (knownState) return []; throw err })
+    if (!place && !knownState) fail(404, 'Localidade não encontrada no país selecionado.')
+    region = await regionAreas(config.locality, config.country, place)
+    if (region) {
+      const radiusKm = Math.max(config.radiusKm, REGION_RADIUS_KM)
+      for (const c of region.cities.slice(0, LIMITS.maxAreas)) config.areas.push({ lat: c.lat, lng: c.lng, radiusKm, label: c.name })
+    } else if (isLargePlace(place)) {
+      fail(400, `"${config.locality}" é uma região muito grande para buscar de uma vez. Informe um estado ou uma cidade, ou marque cidades no mapa.`, 'REGION_TOO_LARGE')
+    } else {
+      config.areas.push({ lat: Number(place.lat), lng: Number(place.lng), radiusKm: config.radiusKm, label: place.display_name.split(',').slice(0, 2).join(',') })
+    }
   }
 
   // Verificações e reserva de créditos numa transação com o usuário travado:
@@ -267,7 +295,7 @@ export async function runMapping(user, input) {
         if (near) hint = { ...near, segment: seg ? seg.label || seg.term : 'comércio', radius_km: a.radiusKm }
       } catch { /* sem dica */ }
     }
-    return { run_id: run.id, config, stats, sourceErrors, hint, charged, coverage: { requested: config.maxResults, fresh: fresh.length, alreadyLeads: already.length, available } }
+    return { run_id: run.id, config, stats, sourceErrors, hint, charged, region: region ? { name: region.region, cities: region.cities.map(c => c.name) } : null, coverage: { requested: config.maxResults, fresh: fresh.length, alreadyLeads: already.length, available } }
   } catch (err) {
     // qualquer falha inesperada devolve a reserva
     if (!settled) await release()

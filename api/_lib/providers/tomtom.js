@@ -37,9 +37,12 @@ const BROAD = ['restaurante', 'loja', 'clínica', 'escritório', 'salão de bele
 // A busca por CATEGORIA (categorySearch) traz todos os estabelecimentos do tipo dentro do raio;
 // a busca por texto (poiSearch) só casa com o nome — usada apenas para palavras-chave livres.
 export async function searchPlaces({ areas, segments, country, limit = 2500 }) {
-  let budget = Math.max(1, Number(process.env.TOMTOM_MAX_REQUESTS) || 30)
+  const total = Math.max(1, Number(process.env.TOMTOM_MAX_REQUESTS) || 30)
   const out = []
-  for (const area of areas) {
+  // as consultas são divididas entre as áreas: a primeira não pode gastar tudo e deixar as outras vazias
+  let spare = 0
+  for (const [i, area] of areas.entries()) {
+    let budget = Math.max(1, Math.floor(total / areas.length)) + (i === 0 ? total % areas.length : 0) + spare
     const base = {
       lat: area.lat.toFixed(6),
       lon: area.lng.toFixed(6),
@@ -77,6 +80,7 @@ export async function searchPlaces({ areas, segments, country, limit = 2500 }) {
         if (results.length < 100) break
       }
     }
+    spare = budget
     if (out.length >= limit) break
   }
   // remove repetidos (o mesmo POI pode vir em mais de uma categoria/consulta)

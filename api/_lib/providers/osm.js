@@ -10,7 +10,7 @@ const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.p
 const BUSY = new Set([429, 502, 503, 504])
 const sleep = (ms, signal) => new Promise(resolve => { const t = setTimeout(resolve, ms); signal?.addEventListener('abort', () => { clearTimeout(t); resolve() }) })
 
-async function fetchJson(url, options = {}, timeoutMs = 20000, outer = null) {
+export async function fetchJson(url, options = {}, timeoutMs = 20000, outer = null) {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   const stop = () => ctrl.abort()
