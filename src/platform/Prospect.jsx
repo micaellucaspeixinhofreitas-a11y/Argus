@@ -106,6 +106,17 @@ export default function Prospect() {
   }
 
   // ---------- território ----------
+  // estado/região: marca uma área em cada cidade principal
+  const addCities = r => {
+    const max = meta.limits?.maxAreas || 10
+    const room = Math.max(0, max - config.areas.length)
+    const list = r.cities.slice(0, room)
+    if (!list.length) { setError(`Você já marcou o máximo de ${max} áreas. Remova alguma para adicionar outras.`); return }
+    update({ areas: [...config.areas, ...list.map(c => ({ lat: c.lat, lng: c.lng, radiusKm: Math.max(config.radiusKm, 6), label: c.name }))] })
+    setFitKey(k => k + 1)
+    setNotice(`${r.region || 'Região'}: ${list.length} área(s) marcada(s) nas maiores cidades (${list.map(c => c.name).join(', ')}).`)
+  }
+
   const addArea = (latlng, label) => {
     setConfig(c => {
       if (c.areas.length >= limits.maxAreas) {
@@ -212,6 +223,7 @@ export default function Prospect() {
         if (data.run.total) {
           const cv = data.coverage || {}
           const parts = [`${fmtInt(cv.fresh ?? data.run.total)} empresa(s) nova(s) mapeada(s)`]
+          if (data.region) parts.unshift(`${data.region.name} é uma região grande: a busca foi feita nas maiores cidades (${data.region.cities.join(', ')})`)
           if (cv.alreadyLeads) parts.push(`${fmtInt(cv.alreadyLeads)} você já tinha recebido antes (vêm junto, sem custo)`)
           parts.push(data.charged ? `${fmtInt(data.charged)} créditos usados` : 'nenhum crédito usado')
           if (cv.requested && cv.fresh < cv.requested) {
@@ -491,7 +503,9 @@ export default function Prospect() {
               {geo.results.map((r, i) => (
                 <li key={i}>
                   <button onClick={() => setFlyTo({ ...r })}><LuMapPin /> {r.display_name}</button>
-                  <button className="btn-mini" onClick={() => { addArea({ lat: r.lat, lng: r.lng }, r.display_name.split(',').slice(0, 2).join(',')); setGeo(g => ({ ...g, results: [] })) }}>+ Área</button>
+                  {r.cities?.length
+                    ? <button className="btn-mini" title={`Marca uma área em cada cidade principal: ${r.cities.map(c => c.name).join(', ')}`} onClick={() => { addCities(r); setGeo(g => ({ ...g, results: [] })) }}>+ {r.cities.length} cidades</button>
+                    : <button className="btn-mini" onClick={() => { addArea({ lat: r.lat, lng: r.lng }, r.display_name.split(',').slice(0, 2).join(',')); if (r.large) setNotice('Esta região é grande e a área fica no centro dela, que pode ter poucas empresas. Para resultados melhores, pesquise e marque cidades.'); setGeo(g => ({ ...g, results: [] })) }}>+ Área</button>}
                 </li>
               ))}
               <li><button className="link" onClick={() => setGeo(g => ({ ...g, results: [], error: '' }))}>Fechar</button></li>
