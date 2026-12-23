@@ -1,14 +1,14 @@
-name: Montar componentes
+name: Regravar dois videos
 on:
   push:
     branches: [envio]
-    paths: ['.github/workflows/publicar-pacote.yml', 'grava.py', 'pacote.py']
+    paths: ['.github/workflows/publicar-pacote.yml']
 permissions:
   contents: write
 jobs:
-  montar:
+  regravar:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,32 +16,43 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Montar os componentes
+      - name: Preparar
         run: |
           set -e
           cp pacote.py grava.py /tmp/
-          git checkout -B pronto origin/main
-          python3 /tmp/pacote.py
+          git worktree add /tmp/wt origin/main
+          (cd /tmp/wt && python3 /tmp/pacote.py)
+          git checkout -B pronto origin/pronto
           npm install --no-audit --no-fund
           npm run build
-      - name: Gravar os videos
-        run: |
-          set -e
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-noto-cjk
           pip install -q --break-system-packages playwright
           python3 -m playwright install --with-deps chromium
-          python3 -m http.server 4467 -d dist >/dev/null 2>&1 &
-          sleep 2
-          J=4 python3 /tmp/grava.py 2>&1 | tee /tmp/gravacao.txt || true
-      - name: Guardar no ramo de conferencia
+          npm i --silent --prefix /tmp/si simple-icons@11
+          cat > /tmp/icones.js <<'E'
+          const o={};
+          Object.values(require('/tmp/si/node_modules/simple-icons')).forEach(i=>{if(i.slug)o[i.slug]=i.svg.replace('<svg ','<svg fill="#'+i.hex+'" ')});
+          require('fs').writeFileSync('/tmp/si.json',JSON.stringify(o));
+          E
+          node /tmp/icones.js
+          cat > /tmp/ajuste.py <<'E'
+          s=open('/tmp/grava.py').read()
+          s=s.replace("await g.add_init_script(MM);","await g.route('https://cdn.simpleicons.org/**',ico); await g.add_init_script(MM);",1)
+          s=s.replace("async def rec(b,m):","SI=json.load(open('/tmp/si.json'))\nasync def ico(r):\n  k=r.request.url.split('/')[3]\n  await r.fulfill(body=SI.get(k,''),status=200 if k in SI else 404,content_type='image/svg+xml',headers={'access-control-allow-origin':'*'})\nasync def rec(b,m):",1)
+          s=s.replace("  for q in range(150):","  await g.evaluate('[...document.images].forEach(i=>{i.loading=\"eager\"})')\n  for q in range(150):",1)
+          s=s.replace("  for _ in range(6):","  await g.evaluate('Promise.all([...document.images].map(i=>i.decode().catch(()=>0))).then(()=>0)')\n  for _ in range(6):",1)
+          open('/tmp/grava2.py','w').write(s)
+          E
+          python3 /tmp/ajuste.py
+      - name: Regravar e guardar
         run: |
           set -e
-          npm run build
+          python3 -m http.server 4467 -d dist >/dev/null 2>&1 &
+          sleep 2
+          J=1 python3 /tmp/grava2.py image-trail icon-cloud
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git status --short | grep -E 'node_modules|dist/|pacote.py|grava.py' && exit 1
-          (echo 'Biblioteca com 197 componentes originais e videos de demonstracao'; echo; tail -n 60 /tmp/gravacao.txt) > /tmp/mensagem.txt
-          git commit -q -F /tmp/mensagem.txt
-          git push -f origin pronto
+          git add public/videos
+          git commit -q -m 'Regrava os videos de image-trail e icon-cloud'
+          git push origin pronto
