@@ -7,10 +7,17 @@ import Pill from '../shell/Pill'
 export default function ProOnly({ tab, children }) {
   const { user, pro } = useAuth()
   if (pro || user?.is_admin) return children
+  // o foguete e as letras acompanham o mouse (posição de -1 a 1)
+  const follow = e => {
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', ((e.clientX - box.left) / box.width * 2 - 1).toFixed(3))
+    e.currentTarget.style.setProperty('--my', ((e.clientY - box.top) / box.height * 2 - 1).toFixed(3))
+  }
   return (
     <div className="stack">
-      <section className="glow lock">
-        <div className="lock__art" aria-hidden="true"><b>PR<span>O<img src="/icons/foguete.webp" alt="" /></span></b></div>
+      <section className="glow lock" onPointerMove={follow}>
+        <div className="lock__sky" aria-hidden="true"><i /><i /></div>
+        <div className="lock__art" aria-hidden="true"><b><span>P</span><span>R</span><span>O<em><img src="/icons/foguete.webp" alt="" /></em></span></b></div>
         <div className="lock__in">
           <div>
             <p className="soon__tab"><LuLock aria-hidden="true" /> {tab.label}</p>
