@@ -1,9 +1,12 @@
 // Catálogo de segmentos comerciais.
 // Cada segmento tem: rótulo, grupo (para o seletor da tela), termo de busca nas fontes com
-// chave (TomTom/Google), filtros de tags do OpenStreetMap ([chave, regex|null]) e sinônimos.
+// chave (TomTom/Google), filtros de tags do OpenStreetMap ([chave, regex|null, nome?]) e sinônimos.
 // Termos fora do catálogo viram busca por palavra-chave no nome do estabelecimento.
 
 const S = (label, group, tt, filters, aliases = []) => ({ label, group, tt, filters, aliases })
+
+// nomes típicos de marmoraria
+const MARMORE = 'marmorari|m[aáAÁ]rmore|granito'
 
 export const GROUPS = [
   'Alimentação', 'Saúde', 'Beleza e bem-estar', 'Esporte e lazer', 'Varejo', 'Casa e construção',
@@ -89,6 +92,8 @@ export const CATALOG = {
   marcenarias: S('Marcenarias', 'Casa e construção', 'marcenaria', [['craft', 'carpenter|joiner|cabinet_maker']], ['marcenaria', 'marceneiro', 'carpintaria', 'moveis sob medida']),
   serralherias: S('Serralherias', 'Casa e construção', 'serralheria', [['craft', 'metal_construction|blacksmith|welder']], ['serralheria', 'serralheiro', 'portoes', 'esquadrias']),
   vidracarias: S('Vidraçarias', 'Casa e construção', 'vidraçaria', [['craft', 'glaziery'], ['shop', 'glaziery']], ['vidracaria', 'vidraceiro', 'box de banheiro', 'espelhos']),
+  // muitas marmorarias estão no mapa só como "loja" ou "oficina": o 3º item do filtro exige o nome
+  marmorarias: S('Marmorarias', 'Casa e construção', 'marmoraria', [['craft', 'stonemason'], ['shop', 'stonemason'], ...['shop', 'craft', 'office', 'industrial', 'man_made'].map(k => [k, null, MARMORE])], ['marmoraria', 'marmorista', 'marmore', 'marmores', 'granito', 'granitos', 'marmores e granitos', 'bancadas de marmore', 'bancadas de granito', 'quartzo', 'pedras decorativas']),
   eletricistas: S('Eletricistas', 'Casa e construção', 'eletricista', [['craft', 'electrician']], ['eletricista', 'instalacoes eletricas']),
   encanadores: S('Encanadores', 'Casa e construção', 'encanador', [['craft', 'plumber|hvac']], ['encanador', 'hidraulica', 'ar condicionado', 'climatizacao', 'refrigeracao']),
   pintores: S('Pintores e reformas', 'Casa e construção', 'empresa de reformas', [['craft', 'painter|builder|tiler|roofer|plasterer|floorer']], ['pintor', 'pintura', 'reforma', 'reformas', 'pedreiro', 'gesseiro', 'drywall', 'telhados']),
@@ -155,7 +160,7 @@ export const CATALOG = {
 
   // ---------- Indústria e atacado ----------
   atacadistas: S('Atacadistas e distribuidoras', 'Indústria e atacado', 'atacadista', [['shop', 'wholesale'], ['office', 'wholesale|logistics']], ['atacado', 'atacadista', 'distribuidora', 'distribuidoras', 'revenda']),
-  industrias: S('Indústrias e fábricas', 'Indústria e atacado', 'indústria', [['man_made', 'works'], ['craft', 'brewery|winery|distillery|confectionery|pottery|sawmill|stonemason']], ['industria', 'fabrica', 'fabricas', 'confeccao', 'confeccoes', 'cervejaria artesanal', 'marmoraria']),
+  industrias: S('Indústrias e fábricas', 'Indústria e atacado', 'indústria', [['man_made', 'works'], ['craft', 'brewery|winery|distillery|confectionery|pottery|sawmill|stonemason']], ['industria', 'fabrica', 'fabricas', 'confeccao', 'confeccoes', 'cervejaria artesanal']),
   transportadoras: S('Transportadoras e logística', 'Indústria e atacado', 'transportadora', [['office', 'logistics|moving_company|courier'], ['amenity', 'post_office']], ['transportadora', 'logistica', 'mudancas', 'frete', 'fretes', 'motoboy', 'entregas', 'correios']),
   agro: S('Agropecuárias', 'Indústria e atacado', 'agropecuária', [['shop', 'agrarian|farm|feed']], ['agropecuaria', 'agro', 'produtos agricolas', 'sementes', 'adubos']),
 }
