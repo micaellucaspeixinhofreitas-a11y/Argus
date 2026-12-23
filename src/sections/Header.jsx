@@ -37,6 +37,9 @@ export default function Header() {
               <span className="nav__clip"><span data-text={item.label}>{item.label}</span></span>
             </a>
           ))}
+          <Link to="/componentes" onClick={() => setOpen(false)}>
+            <span className="nav__clip"><span data-text="Componentes">Componentes</span></span>
+          </Link>
           {!user && <Link className="nav__mobile-link" to="/entrar" onClick={() => setOpen(false)}>Entrar</Link>}
           <Link className="nav__mobile-cta btn btn--primary" to={ctaHref} onClick={() => setOpen(false)}>
             {ctaLabel}
