@@ -1,0 +1,31 @@
+.ihb {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden; isolation: isolate; min-height: 56px; padding: 0 44px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg-2);
+  color: var(--text); font-weight: 600; white-space: nowrap; transition: border-color .3s;
+}
+.ihb__text, .ihb__hover, .ihb__dot { transition: all .35s var(--ease); }
+.ihb__text { display: inline-block; transform: translateX(6px); }
+.ihb__hover {
+  position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+  gap: 10px; color: #fff; opacity: 0; transform: translateX(48px);
+}
+.ihb__dot {
+  position: absolute; z-index: -1; left: 24px; top: calc(50% - 4px); width: 8px; height: 8px;
+  border-radius: 999px; background: #7c3aed;
+}
+.ihb:focus-visible { border-radius: 999px; }
+
+/* o preenchimento abre ao passar o mouse, ao tocar e ao navegar pelo teclado */
+.ihb:active .ihb__text, .ihb:focus-visible .ihb__text { opacity: 0; transform: translateX(48px); }
+.ihb:active .ihb__hover, .ihb:focus-visible .ihb__hover { opacity: 1; transform: none; }
+.ihb:active .ihb__dot, .ihb:focus-visible .ihb__dot { left: 0; top: 0; width: 100%; height: 100%; transform: scale(1.8); }
+@media (hover: hover) {
+  .ihb:hover { border-color: var(--purple); }
+  .ihb:hover .ihb__text { opacity: 0; transform: translateX(48px); }
+  .ihb:hover .ihb__hover { opacity: 1; transform: none; }
+  .ihb:hover .ihb__dot { left: 0; top: 0; width: 100%; height: 100%; transform: scale(1.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ihb, .ihb__text, .ihb__hover, .ihb__dot { transition: none; }
+}
