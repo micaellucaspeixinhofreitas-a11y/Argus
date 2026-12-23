@@ -16,6 +16,7 @@ import Subscription from './Subscription'
 import Admin from './Admin'
 import Account from './Account'
 import Sidebar from './Sidebar'
+import ProOnly from './ProOnly'
 import Soon from '../shell/Soon'
 import { tabs } from '../tabs'
 import './platform.css'
@@ -168,8 +169,8 @@ export default function Platform() {
             <Route path="conta" element={<Account />} />
             <Route path="pagamento" element={<Navigate to={`/app/planos${search}`} replace />} />
             {/* criação de sites: a lista fica em src/tabs.js */}
-            {tabs.map(t => <Route key={t.path} path={t.path.replace('/app/', '')} element={t.Page ? <t.Page /> : <Soon tab={t} />} />)}
-            <Route path="componentes/:slug" element={<ComponentDetail />} />
+            {tabs.map(t => <Route key={t.path} path={t.path.replace('/app/', '')} element={<ProOnly tab={t}>{t.Page ? <t.Page /> : <Soon tab={t} />}</ProOnly>} />)}
+            <Route path="componentes/:slug" element={<ProOnly tab={tabs[0]}><ComponentDetail /></ProOnly>} />
             {user.is_admin && <Route path="admin" element={<Admin />} />}
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
