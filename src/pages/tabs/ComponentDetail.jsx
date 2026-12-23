@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { LuArrowLeft, LuCheck, LuCopy, LuRotateCw, LuSparkles } from 'react-icons/lu'
+import { components, findComponent, tagOf } from '../../library/catalog'
+import Preview, { ComponentCard } from '../../library/Preview'
+import '../../library/library.css'
+
+const aiPrompt = (item, code) => `Adicione este componente React ao meu projeto, no lugar em que ele fizer mais sentido.
+
+Componente: ${item.name}. ${item.text}
+
+Regras:
+- Crie o arquivo ${tagOf(item.slug)}.jsx com o código abaixo. Ele não precisa de nenhuma biblioteca além do React.
+- Adapte textos e cores ao meu projeto, sem mudar o comportamento.
+- Confira se funciona no celular e pelo teclado.
+
+\`\`\`jsx
+${code.trim()}
+\`\`\``
+
+export default function ComponentDetail() {
+  const { slug } = useParams()
+  const item = findComponent(slug)
+  return item ? <Detail key={slug} item={item} /> : <Navigate to="/componentes" replace />
+}
+
+function Detail({ item }) {
+  const [code, setCode] = useState('')
+  const [copied, setCopied] = useState('')
+  const [run, setRun] = useState(0)
+  const timer = useRef(0)
+
+  useEffect(() => { document.title = `${item.name} · Componentes · Argus` }, [item])
+  useEffect(() => {
+    let alive = true
+    item.loadCode().then(c => alive && setCode(c)).catch(() => alive && setCopied('load'))
+    return () => { alive = false; clearTimeout(timer.current) }
+  }, [item])
+
+  const copy = async (what, text) => {
+    let result = what
+    try { await navigator.clipboard.writeText(text) } catch { result = 'error' }
+    setCopied(result)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setCopied(''), 2500)
+  }
+
+  const related = components
+    .filter(c => c.slug !== item.slug)
+    .sort((a, b) => (b.category === item.category) - (a.category === item.category))
+    .slice(0, 3)
+
+  return (
+    <div className="container detail">
+      <Link className="detail__back" to="/componentes"><LuArrowLeft aria-hidden="true" /> Componentes</Link>
+      <div className="detail__head">
+        <div>
+          <h1>{item.name}</h1>
+          <p>{item.text}</p>
+        </div>
+        <dl>
+          <div><dt>Categoria</dt><dd><Link to={`/componentes?categoria=${item.category}`}>{item.categoryLabel}</Link></dd></div>
+          <div><dt>Estilo</dt><dd>{item.style}</dd></div>
+          <div><dt>Precisa de</dt><dd>Só React</dd></div>
+        </dl>
+      </div>
+
+      <div className="detail__stage">
+        <Preview key={run} item={item} large />
+        <button type="button" className="detail__replay" onClick={() => setRun(r => r + 1)} aria-label="Recomeçar a prévia" title="Recomeçar"><LuRotateCw /></button>
+      </div>
+
+      <section className="detail__code" aria-label="Código">
+        <div className="detail__bar">
+          <h2>{tagOf(item.slug)}.jsx</h2>
+          <button type="button" disabled={!code} onClick={() => copy('ai', aiPrompt(item, code))}>
+            {copied === 'ai' ? <LuCheck /> : <LuSparkles />} {copied === 'ai' ? 'Copiado' : 'Copiar para IA'}
+          </button>
+          <button type="button" disabled={!code} onClick={() => copy('code', code)}>
+            {copied === 'code' ? <LuCheck /> : <LuCopy />} {copied === 'code' ? 'Copiado' : 'Copiar código'}
+          </button>
+        </div>
+        {copied === 'error' && <p className="detail__error" role="alert">O navegador não deixou copiar. Selecione o código abaixo e use Ctrl + C.</p>}
+        {copied === 'load' && <p className="detail__error" role="alert">Não foi possível carregar o código. Recarregue a página.</p>}
+        <pre tabIndex={0}><code>{code}</code></pre>
+      </section>
+
+      <section className="detail__more">
+        <h2>Veja também</h2>
+        <div className="lib-grid">{related.map(c => <ComponentCard key={c.slug} item={c} />)}</div>
+      </section>
+    </div>
+  )
+}
