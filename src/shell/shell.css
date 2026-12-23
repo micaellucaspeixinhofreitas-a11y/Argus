@@ -38,3 +38,5 @@
 @media (prefers-reduced-motion: reduce) {
   .soon__draft i::after { animation: none; opacity: .6; }
 }
+.pro-only__art { display: grid; place-items: center; }
+.pro-only__art img { width: min(300px, 60%); height: auto; filter: drop-shadow(0 30px 60px #7c3aed99); }
