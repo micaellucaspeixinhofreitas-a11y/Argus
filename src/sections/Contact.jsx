@@ -1,5 +1,4 @@
-import Icon from '../components/Icons'
-import SpecularLink from '../components/SpecularLink'
+import InteractiveHoverButton from '../components/InteractiveHoverButton'
 import { useAuth } from '../lib/auth'
 
 export default function Contact() {
@@ -18,9 +17,7 @@ export default function Contact() {
             aderência ao que você vende.
           </p>
           <div className="cta__actions">
-            <SpecularLink to={user ? '/app' : '/entrar?modo=cadastro'}>
-              {user ? 'Abrir plataforma' : 'Criar conta grátis'} <Icon name="arrow" size={18} />
-            </SpecularLink>
+            <InteractiveHoverButton to={user ? '/app' : '/entrar?modo=cadastro'} text={user ? 'Abrir plataforma' : 'Criar conta grátis'} />
           </div>
         </div>
       </div>
