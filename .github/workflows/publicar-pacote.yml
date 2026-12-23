@@ -1,22 +1,47 @@
-name: Publicar pacote
+name: Montar componentes
 on:
   push:
     branches: [envio]
-    paths: ['*.zip']
+    paths: ['.github/workflows/publicar-pacote.yml', 'grava.py', 'pacote.py']
 permissions:
   contents: write
 jobs:
-  publicar:
+  montar:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Conferir e publicar
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Montar os componentes
         run: |
           set -e
-          mv *.zip /tmp/pacote.zip
-          echo '987c2fbf6dc47178f21cca1eaa7c707fba50a3851168c2b86f39eab836ba62dd  /tmp/pacote.zip' | sha256sum -c
-          unzip -q /tmp/pacote.zip -d /tmp/pacote
-          git fetch /tmp/pacote/argus.bundle main
-          git push origin e532d26b80b7c2f2955303751bf9ec07fce66831:refs/heads/main
+          cp pacote.py grava.py /tmp/
+          git checkout -B pronto origin/main
+          python3 /tmp/pacote.py
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Gravar os videos
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-noto-cjk
+          pip install -q --break-system-packages playwright
+          python3 -m playwright install --with-deps chromium
+          python3 -m http.server 4467 -d dist >/dev/null 2>&1 &
+          sleep 2
+          J=4 python3 /tmp/grava.py 2>&1 | tee /tmp/gravacao.txt || true
+      - name: Guardar no ramo de conferencia
+        run: |
+          set -e
+          npm run build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short | grep -E 'node_modules|dist/|pacote.py|grava.py' && exit 1
+          (echo 'Biblioteca com 197 componentes originais e videos de demonstracao'; echo; tail -n 60 /tmp/gravacao.txt) > /tmp/mensagem.txt
+          git commit -q -F /tmp/mensagem.txt
+          git push -f origin pronto
