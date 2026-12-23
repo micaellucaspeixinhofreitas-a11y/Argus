@@ -1,6 +1,6 @@
 import { Component as ReactComponent, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Film from './Film'
+import LivePreview from './LivePreview'
 
 // um componente com defeito mostra um aviso só no quadro dele, sem derrubar a página
 class Guard extends ReactComponent {
@@ -23,7 +23,7 @@ export default function Preview({ item, large = false }) {
 
   return (
     <div ref={ref} className={`lib-stage ${item.fill ? 'is-fill' : ''} ${large ? 'is-large' : ''}`}>
-      {on && <Guard>{item.film ? <Film><Component /></Film> : item.zoom && !large ? <div className="lib-stage__zoom" style={{ zoom: item.zoom }}><Component /></div> : <Component />}</Guard>}
+      {on && <Guard>{item.original ? <LivePreview item={item} large={large} /> : item.zoom && !large ? <div className="lib-stage__zoom" style={{ zoom: item.zoom }}><Component /></div> : <Component />}</Guard>}
     </div>
   )
 }
