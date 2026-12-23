@@ -32,7 +32,7 @@ export function ComponentCard({ item }) {
   return (
     <article className="lib-card">
       <Preview item={item} />
-      <Link className="lib-card__info" to={`/componentes/${item.slug}`}>
+      <Link className="lib-card__info" to={`/app/componentes/${item.slug}`}>
         <h3>{item.name}</h3>
         <span>{item.categoryLabel}</span>
       </Link>
