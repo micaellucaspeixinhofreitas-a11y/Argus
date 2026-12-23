@@ -21,10 +21,15 @@ export const categories = [
 export const styles = ['Minimalista', 'Vibrante', 'Luminoso']
 
 // fill: a prévia ocupa o quadro inteiro (heros e fundos)
-// film: a prévia roda sozinha, como um vídeo, sem interação (para efeitos que dependem de rolar a página)
+// original: componente de outro autor, sem mudanças. O arquivo fica em originals/<slug>.tsx, com a licença, e roda em uma
+//   página isolada com Tailwind (LivePreview.jsx): na galeria toca como vídeo com o mouse em cima; na página dele é interativo
 // zoom: encolhe a prévia na galeria quando o componente é mais alto que o quadro
 const entries = [
-  { slug: 'galeria-fixa', name: 'Galeria fixa', category: 'animacoes', style: 'Vibrante', fill: true, film: true, text: 'As fotos do meio ficam paradas enquanto as dos lados sobem com a rolagem.' },
+  {
+    slug: 'sticky-scroll', name: 'Sticky Scroll', category: 'animacoes', style: 'Vibrante', fill: true,
+    text: 'As fotos do meio ficam paradas enquanto as dos lados sobem com a rolagem.',
+    original: { author: 'UI Layouts', url: 'https://www.ui-layouts.com/components/sticky-scroll', license: 'MIT', needs: 'Tailwind CSS e Lenis', install: 'npm install lenis' },
+  },
   { slug: 'fundo-pontos', name: 'Fundo de pontos', category: 'fundos', style: 'Minimalista', fill: true, text: 'Malha de pontos que acende perto do cursor.' },
   { slug: 'botao-borda-viva', name: 'Botão borda viva', category: 'botoes', style: 'Luminoso', text: 'Um feixe de luz percorre a borda sem parar.' },
   { slug: 'card-inclinado', name: 'Card inclinado', category: 'cards', style: 'Vibrante', zoom: 0.72, text: 'Inclina em 3D e reflete luz conforme o mouse.' },
@@ -41,20 +46,21 @@ const entries = [
   { slug: 'texto-revelado', name: 'Texto revelado', category: 'animacoes', style: 'Minimalista', text: 'As palavras sobem uma por uma. Clique para repetir.' },
 ]
 
+// nome do componente dentro do arquivo: botao-tecla → BotaoTecla
+const tagOf = slug => slug.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('')
+
 const modules = import.meta.glob('./items/*.jsx', { eager: true, import: 'default' })
-const sources = import.meta.glob('./items/*.jsx', { query: '?raw', import: 'default' })
+const sources = import.meta.glob(['./items/*.jsx', './originals/*.tsx'], { query: '?raw', import: 'default' })
 
 export const components = entries.map(e => ({
   ...e,
   categoryLabel: categories.find(c => c.id === e.category).label,
   Component: modules[`./items/${e.slug}.jsx`],
-  loadCode: sources[`./items/${e.slug}.jsx`],
+  file: e.original ? `${e.slug}.tsx` : `${tagOf(e.slug)}.jsx`,
+  loadCode: sources[e.original ? `./originals/${e.slug}.tsx` : `./items/${e.slug}.jsx`],
 }))
 
 export const findComponent = slug => components.find(c => c.slug === slug)
-
-// nome do componente dentro do arquivo: botao-tecla → BotaoTecla
-export const tagOf = slug => slug.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('')
 
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
