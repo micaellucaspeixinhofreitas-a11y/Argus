@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { LuCrown, LuMenu } from 'react-icons/lu'
 import { useAuth } from '../lib/auth'
@@ -16,8 +16,13 @@ import Subscription from './Subscription'
 import Admin from './Admin'
 import Account from './Account'
 import Sidebar from './Sidebar'
+import Soon from '../shell/Soon'
+import { tabs } from '../tabs'
 import './platform.css'
 import './app.css'
+import '../shell/shell.css'
+
+const ComponentDetail = lazy(() => import('../pages/tabs/ComponentDetail'))
 
 // Estado da prospecção compartilhado entre as telas (não se perde ao trocar de aba)
 const ProspectContext = createContext(null)
@@ -84,6 +89,7 @@ const TITLES = [
   ['/app/prospectar', 'Prospectar'],
   ['/app/leads', 'Leads'], ['/app/buscas', 'Buscas salvas'], ['/app/creditos', 'Créditos'],
   ['/app/planos', 'Planos'], ['/app/conta', 'Minha conta'], ['/app/admin', 'Administração'],
+  ...tabs.map(t => [t.path, t.label]),
 ]
 
 // Cabeçalho da plataforma: marca, página atual, plano, créditos e conta
@@ -151,6 +157,7 @@ export default function Platform() {
         <Sidebar open={menuOpen} onClose={closeMenu} />
         <main className="pf-main app__content">
           <div key={pathname} className="route-anim">
+          <Suspense fallback={<div className="page-loading"><span className="spinner" /> Carregando…</div>}>
           <Routes>
             <Route index element={<Dashboard />} />
             <Route path="prospectar" element={<Prospect />} />
@@ -160,9 +167,13 @@ export default function Platform() {
             <Route path="planos" element={<Subscription />} />
             <Route path="conta" element={<Account />} />
             <Route path="pagamento" element={<Navigate to={`/app/planos${search}`} replace />} />
+            {/* criação de sites: a lista fica em src/tabs.js */}
+            {tabs.map(t => <Route key={t.path} path={t.path.replace('/app/', '')} element={t.Page ? <t.Page /> : <Soon tab={t} />} />)}
+            <Route path="componentes/:slug" element={<ComponentDetail />} />
             {user.is_admin && <Route path="admin" element={<Admin />} />}
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
+          </Suspense>
           </div>
         </main>
       </div>
