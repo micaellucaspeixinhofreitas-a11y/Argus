@@ -21,8 +21,10 @@ export const categories = [
 export const styles = ['Minimalista', 'Vibrante', 'Luminoso']
 
 // fill: a prévia ocupa o quadro inteiro (heros e fundos)
+// film: a prévia roda sozinha, como um vídeo, sem interação (para efeitos que dependem de rolar a página)
 // zoom: encolhe a prévia na galeria quando o componente é mais alto que o quadro
 const entries = [
+  { slug: 'galeria-fixa', name: 'Galeria fixa', category: 'animacoes', style: 'Vibrante', fill: true, film: true, text: 'As fotos do meio ficam paradas enquanto as dos lados sobem com a rolagem.' },
   { slug: 'fundo-pontos', name: 'Fundo de pontos', category: 'fundos', style: 'Minimalista', fill: true, text: 'Malha de pontos que acende perto do cursor.' },
   { slug: 'botao-borda-viva', name: 'Botão borda viva', category: 'botoes', style: 'Luminoso', text: 'Um feixe de luz percorre a borda sem parar.' },
   { slug: 'card-inclinado', name: 'Card inclinado', category: 'cards', style: 'Vibrante', zoom: 0.72, text: 'Inclina em 3D e reflete luz conforme o mouse.' },
