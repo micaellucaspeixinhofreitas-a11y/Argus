@@ -1,3 +1,5 @@
+import { authors, index } from './originals/indice.js'
+
 // Catálogo da biblioteca de componentes.
 //
 // Para adicionar um componente:
@@ -13,6 +15,9 @@ export const categories = [
   { id: 'menus', label: 'Menus' },
   { id: 'cards', label: 'Cards' },
   { id: 'heros', label: 'Heros' },
+  { id: 'galerias', label: 'Galerias' },
+  { id: 'textos', label: 'Textos' },
+  { id: 'ia', label: 'Inteligência artificial' },
   { id: 'animacoes', label: 'Animações' },
   { id: 'fundos', label: 'Fundos' },
   { id: 'formularios', label: 'Formulários' },
@@ -20,16 +25,13 @@ export const categories = [
 
 export const styles = ['Minimalista', 'Vibrante', 'Luminoso']
 
+// Componentes originais de outros autores ficam em originals/<autor>/, sem mudanças, com a licença junto.
+// A ficha de cada um está em originals/indice.js e o exemplo que roda na prévia, em originals/entradas.js.
+// O vídeo e a capa estão em public/videos/<slug>.mp4 e .webp.
+//
 // fill: a prévia ocupa o quadro inteiro (heros e fundos)
-// original: componente de outro autor, sem mudanças. O arquivo fica em originals/<slug>.tsx, com a licença, e roda em uma
-//   página isolada com Tailwind (LivePreview.jsx): na galeria toca como vídeo com o mouse em cima; na página dele é interativo
 // zoom: encolhe a prévia na galeria quando o componente é mais alto que o quadro
-const entries = [
-  {
-    slug: 'sticky-scroll', name: 'Sticky Scroll', category: 'animacoes', style: 'Vibrante', fill: true,
-    text: 'As fotos do meio ficam paradas enquanto as dos lados sobem com a rolagem.',
-    original: { author: 'UI Layouts', url: 'https://www.ui-layouts.com/components/sticky-scroll', license: 'MIT', needs: 'Tailwind CSS e Lenis', install: 'npm install lenis' },
-  },
+const own = [
   { slug: 'fundo-pontos', name: 'Fundo de pontos', category: 'fundos', style: 'Minimalista', fill: true, text: 'Malha de pontos que acende perto do cursor.' },
   { slug: 'botao-borda-viva', name: 'Botão borda viva', category: 'botoes', style: 'Luminoso', text: 'Um feixe de luz percorre a borda sem parar.' },
   { slug: 'card-inclinado', name: 'Card inclinado', category: 'cards', style: 'Vibrante', zoom: 0.72, text: 'Inclina em 3D e reflete luz conforme o mouse.' },
@@ -50,14 +52,30 @@ const entries = [
 const tagOf = slug => slug.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('')
 
 const modules = import.meta.glob('./items/*.jsx', { eager: true, import: 'default' })
-const sources = import.meta.glob(['./items/*.jsx', './originals/*.tsx'], { query: '?raw', import: 'default' })
+const sources = import.meta.glob(['./items/*.jsx', './originals/**/*.{ts,tsx,css}'], { query: '?raw', import: 'default' })
+
+// arquivos mostrados na página do componente original, com o crédito no topo do primeiro
+function originalFiles({ slug, lib, files, demo, css }) {
+  const { name, repo } = authors[lib]
+  const credit = `// ${name} (licença MIT): ${repo}${files[0]}\n`
+  const list = files.map((path, n) => {
+    const load = sources[`./originals/${lib}/${path}`]
+    return { name: path, label: path === demo ? 'exemplo.tsx' : path.split('/').pop(), load: n ? load : () => load().then(code => credit + code) }
+  })
+  if (css) list.splice(1, 0, { name: 'estilo.css', label: 'estilo.css', load: sources[`./originals/css/${slug}.css`] })
+  return list
+}
+
+const entries = [
+  ...index.map(e => ({ ...e, fill: true, original: { author: authors[e.lib].name, url: authors[e.lib].repo + e.files[0], needs: ['Tailwind CSS', ...(e.needs || [])], install: `npm install ${(e.deps || []).join(' ')}` } })),
+  ...own,
+]
 
 export const components = entries.map(e => ({
   ...e,
   categoryLabel: categories.find(c => c.id === e.category).label,
   Component: modules[`./items/${e.slug}.jsx`],
-  file: e.original ? `${e.slug}.tsx` : `${tagOf(e.slug)}.jsx`,
-  loadCode: sources[e.original ? `./originals/${e.slug}.tsx` : `./items/${e.slug}.jsx`],
+  files: e.original ? originalFiles(e) : [{ name: `${tagOf(e.slug)}.jsx`, load: sources[`./items/${e.slug}.jsx`] }],
 }))
 
 export const findComponent = slug => components.find(c => c.slug === slug)
@@ -69,7 +87,7 @@ export function filterComponents({ q = '', category = '', style = '' }) {
   return components.filter(c => {
     if (category && c.category !== category) return false
     if (style && c.style !== style) return false
-    const hay = plain(`${c.name} ${c.text} ${c.categoryLabel} ${c.style}`)
+    const hay = plain(`${c.name} ${c.text} ${c.categoryLabel} ${c.style} ${c.original?.author || ''}`)
     return words.every(w => hay.includes(w))
   })
 }

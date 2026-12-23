@@ -5,18 +5,22 @@ import { components, findComponent } from '../../library/catalog'
 import Preview, { ComponentCard } from '../../library/Preview'
 import '../../library/library.css'
 
-const aiPrompt = (item, code) => `Adicione este componente React ao meu projeto, no lugar em que ele fizer mais sentido.
+const FENCE = '`'.repeat(3)
 
-Componente: ${item.name}. ${item.text}
-
-Regras:
-- Crie o arquivo ${item.file} com o código abaixo. ${item.original ? `Ele precisa de ${item.original.needs}: rode "${item.original.install}" e instale o Tailwind se o projeto ainda não tiver.\n- Mantenha o crédito e a licença no topo do arquivo.` : 'Ele não precisa de nenhuma biblioteca além do React.'}
-- Adapte textos e cores ao meu projeto, sem mudar o comportamento.
-- Confira se funciona no celular e pelo teclado.
-
-\`\`\`${item.file.split('.').pop()}
-${code.trim()}
-\`\`\``
+const aiPrompt = (item, files) => [
+  'Adicione este componente React ao meu projeto, no lugar em que ele fizer mais sentido.',
+  `Componente: ${item.name}. ${item.text}`,
+  [
+    'Regras:',
+    item.original
+      ? `- Ele precisa de ${item.original.needs.join(', ')}. Rode "${item.original.install}" e instale o que mais faltar.\n- Mantenha o crédito no topo do arquivo. O projeto usa o atalho "@/" para a pasta principal.`
+      : '- Ele não precisa de nenhuma biblioteca além do React.',
+    '- Crie os arquivos com os nomes indicados abaixo.',
+    '- Adapte textos e cores ao meu projeto, sem mudar o comportamento.',
+    '- Confira se funciona no celular e pelo teclado.',
+  ].join('\n'),
+  ...files.map(f => `${f.name}\n${FENCE}${f.name.split('.').pop()}\n${f.code.trim()}\n${FENCE}`),
+].join('\n\n')
 
 export default function ComponentDetail() {
   const { slug } = useParams()
@@ -25,7 +29,8 @@ export default function ComponentDetail() {
 }
 
 function Detail({ item }) {
-  const [code, setCode] = useState('')
+  const [files, setFiles] = useState([])
+  const [tab, setTab] = useState(0)
   const [copied, setCopied] = useState('')
   const [run, setRun] = useState(0)
   const timer = useRef(0)
@@ -34,7 +39,7 @@ function Detail({ item }) {
   useEffect(() => { document.title = `${item.name} · Componentes · Argus` }, [item])
   useEffect(() => {
     let alive = true
-    item.loadCode().then(c => alive && setCode(c)).catch(() => alive && setCopied('load'))
+    Promise.all(item.files.map(async f => ({ name: f.name, code: await f.load() }))).then(l => alive && setFiles(l)).catch(() => alive && setCopied('load'))
     return () => { alive = false; clearTimeout(timer.current) }
   }, [item])
 
@@ -46,6 +51,7 @@ function Detail({ item }) {
     timer.current = setTimeout(() => setCopied(''), 2500)
   }
 
+  const code = files[tab]?.code || ''
   const related = components
     .filter(c => c.slug !== item.slug)
     .sort((a, b) => (b.category === item.category) - (a.category === item.category))
@@ -62,8 +68,8 @@ function Detail({ item }) {
         <dl>
           <div><dt>Categoria</dt><dd><Link to={`/app/componentes?categoria=${item.category}`}>{item.categoryLabel}</Link></dd></div>
           <div><dt>Estilo</dt><dd>{item.style}</dd></div>
-          <div><dt>Precisa de</dt><dd>{item.original?.needs || 'Só React'}</dd></div>
-          {item.original && <div><dt>Autor</dt><dd><a href={item.original.url} target="_blank" rel="noreferrer">{item.original.author}</a> (licença {item.original.license})</dd></div>}
+          <div><dt>Precisa de</dt><dd>{item.original?.needs.join(', ') || 'Só React'}</dd></div>
+          {item.original && <div><dt>Autor</dt><dd><a href={item.original.url} target="_blank" rel="noreferrer">{item.original.author}</a> (licença MIT)</dd></div>}
         </dl>
       </div>
 
@@ -75,8 +81,10 @@ function Detail({ item }) {
 
       <section className="detail__code" aria-label="Código">
         <div className="detail__bar">
-          <h2>{item.file}</h2>
-          <button type="button" disabled={!code} onClick={() => copy('ai', aiPrompt(item, code))}>
+          {item.files.length > 1
+            ? <div className="detail__files" role="group" aria-label="Arquivos">{item.files.map((f, n) => <button key={f.name} type="button" aria-pressed={n === tab} onClick={() => setTab(n)}>{f.label}</button>)}</div>
+            : <h2>{item.files[0].name}</h2>}
+          <button type="button" disabled={!code} onClick={() => copy('ai', aiPrompt(item, files))}>
             {copied === 'ai' ? <LuCheck /> : <LuSparkles />} {copied === 'ai' ? 'Copiado' : 'Copiar para IA'}
           </button>
           <button type="button" disabled={!code} onClick={() => copy('code', code)}>

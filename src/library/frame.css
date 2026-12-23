@@ -1,3 +1,0 @@
-/* Tailwind só para os componentes originais, dentro da página isolada (não toca no resto do site) */
-@import 'tailwindcss' source(none);
-@source './originals';

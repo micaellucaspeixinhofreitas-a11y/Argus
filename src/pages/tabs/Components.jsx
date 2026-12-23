@@ -25,7 +25,7 @@ export default function Components() {
     <div className="stack">
       <header className="glow lib-hero">
         <h1>{title}</h1>
-        <p>Mexa nas prévias à vontade: elas são os componentes de verdade. Abra um deles para ver em tamanho grande e copiar o código.</p>
+        <p>Passe o mouse para ver cada um funcionando. Abra para mexer nele de verdade e copiar o código.</p>
       </header>
       <div className="lib">
       <aside className="lib-side" aria-label="Categorias">
