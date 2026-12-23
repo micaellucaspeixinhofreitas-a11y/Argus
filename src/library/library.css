@@ -14,7 +14,7 @@
 .lib-card__info:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 
 /* galeria */
-.lib { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 48px; padding-block: 44px 100px; }
+.lib { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 48px; padding-block: 8px 60px; }
 .lib-side { position: sticky; top: 100px; align-self: start; display: grid; gap: 2px; }
 .lib-side button { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 10px; font-size: 15.5px; text-align: left; color: #aaa4bc; transition: background .2s, color .2s; }
 .lib-side button:hover { color: #fff; background: #ffffff0a; }
@@ -37,7 +37,7 @@
 .lib-empty p { margin: 10px 0 22px; color: #aaa4bc; }
 
 /* página do componente */
-.detail { padding-block: 32px 100px; }
+.detail { padding-block: 0 60px; }
 .detail__back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; color: #aaa4bc; font-size: 15px; }
 .detail__back:hover { color: #fff; }
 .detail__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 40px; margin: 14px 0 26px; }
@@ -64,8 +64,8 @@
 .detail__more { margin-top: 72px; }
 .detail__more h2 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 20px; }
 
-@media (max-width: 900px) {
-  .lib { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 20px; }
+@media (max-width: 1500px) {
+  .lib { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .lib-side { position: static; display: flex; gap: 6px; overflow-x: auto; margin-inline: -16px; padding: 4px 16px; scrollbar-width: none; }
   .lib-side button { flex: none; gap: 8px; min-height: 44px; background: #16111f; }
 }
