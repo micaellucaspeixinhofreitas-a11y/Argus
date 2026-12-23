@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { fmtInt } from '../lib/api'
 import { useProspect, emptyConfig } from './Platform'
 import { planIcon } from '../lib/planIcon'
+import { tabs } from '../tabs'
 
 const COLLAPSE_KEY = 'argus:sidebar-collapsed'
 const readCollapsed = () => { try { return localStorage.getItem(COLLAPSE_KEY) === '1' } catch { return false } }
@@ -64,6 +65,11 @@ export default function Sidebar({ open, onClose }) {
           <a className="sb__link" href="/api/leads/export" download title={collapsed ? 'Exportar leads (CSV)' : undefined}>
             <span className="sb__ic" aria-hidden="true"><LuDownload /></span><span className="sb__txt">Exportar leads</span>
           </a>
+        </nav>
+
+        <nav className="sb__group">
+          <p className="sb__title">Criação de sites</p>
+          {tabs.map(t => link({ to: t.path, icon: <t.icon />, label: t.label, extra: t.Page ? null : 'Em breve' }))}
         </nav>
 
         <nav className="sb__group">
