@@ -1,7 +1,7 @@
 import { LuLock } from 'react-icons/lu'
 import { useAuth } from '../lib/auth'
 import { tabs } from '../tabs'
-import Pill from '../shell/Pill'
+import InteractiveHoverButton from '../components/InteractiveHoverButton'
 
 // Libera o conteúdo só para assinantes do Pro (e administradores); os demais veem o convite para assinar
 export default function ProOnly({ tab, children }) {
@@ -25,7 +25,7 @@ export default function ProOnly({ tab, children }) {
           </div>
           <div className="lock__cta">
             <p>Somente quem tem o plano Pro acessa a área Criação de sites.</p>
-            <Pill to="/app/planos">Ver planos e assinar</Pill>
+            <InteractiveHoverButton to="/app/planos" text="Ver planos e assinar" />
           </div>
         </div>
       </section>
