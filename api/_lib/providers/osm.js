@@ -50,7 +50,8 @@ export async function geocode(q, country) {
 
 const esc = s => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 
-function selector([key, regex], keyword) {
+function selector([key, regex, name], segKeyword) {
+  const keyword = segKeyword || name
   let sel = regex ? `["${key}"~"^(${regex})$"]` : `["${key}"]`
   sel += keyword ? `["name"~"${esc(keyword)}",i]` : `["name"]`
   return sel
