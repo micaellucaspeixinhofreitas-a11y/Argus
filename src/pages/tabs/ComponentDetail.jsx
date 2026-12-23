@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { LuArrowLeft, LuCheck, LuCopy, LuRotateCw, LuSparkles } from 'react-icons/lu'
-import { components, findComponent, tagOf } from '../../library/catalog'
+import { LuArrowLeft, LuCheck, LuCopy, LuMaximize, LuRotateCw, LuSparkles } from 'react-icons/lu'
+import { components, findComponent } from '../../library/catalog'
 import Preview, { ComponentCard } from '../../library/Preview'
 import '../../library/library.css'
 
@@ -10,11 +10,11 @@ const aiPrompt = (item, code) => `Adicione este componente React ao meu projeto,
 Componente: ${item.name}. ${item.text}
 
 Regras:
-- Crie o arquivo ${tagOf(item.slug)}.jsx com o código abaixo. Ele não precisa de nenhuma biblioteca além do React.
+- Crie o arquivo ${item.file} com o código abaixo. ${item.original ? `Ele precisa de ${item.original.needs}: rode "${item.original.install}" e instale o Tailwind se o projeto ainda não tiver.\n- Mantenha o crédito e a licença no topo do arquivo.` : 'Ele não precisa de nenhuma biblioteca além do React.'}
 - Adapte textos e cores ao meu projeto, sem mudar o comportamento.
 - Confira se funciona no celular e pelo teclado.
 
-\`\`\`jsx
+\`\`\`${item.file.split('.').pop()}
 ${code.trim()}
 \`\`\``
 
@@ -29,6 +29,7 @@ function Detail({ item }) {
   const [copied, setCopied] = useState('')
   const [run, setRun] = useState(0)
   const timer = useRef(0)
+  const stage = useRef(null)
 
   useEffect(() => { document.title = `${item.name} · Componentes · Argus` }, [item])
   useEffect(() => {
@@ -61,18 +62,20 @@ function Detail({ item }) {
         <dl>
           <div><dt>Categoria</dt><dd><Link to={`/app/componentes?categoria=${item.category}`}>{item.categoryLabel}</Link></dd></div>
           <div><dt>Estilo</dt><dd>{item.style}</dd></div>
-          <div><dt>Precisa de</dt><dd>Só React</dd></div>
+          <div><dt>Precisa de</dt><dd>{item.original?.needs || 'Só React'}</dd></div>
+          {item.original && <div><dt>Autor</dt><dd><a href={item.original.url} target="_blank" rel="noreferrer">{item.original.author}</a> (licença {item.original.license})</dd></div>}
         </dl>
       </div>
 
-      <div className="detail__stage">
+      <div className="detail__stage" ref={stage}>
         <Preview key={run} item={item} large />
         <button type="button" className="detail__replay" onClick={() => setRun(r => r + 1)} aria-label="Recomeçar a prévia" title="Recomeçar"><LuRotateCw /></button>
+        {item.original && document.fullscreenEnabled && <button type="button" className="detail__replay detail__full" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : stage.current.requestFullscreen())} aria-label="Tela cheia" title="Tela cheia"><LuMaximize /></button>}
       </div>
 
       <section className="detail__code" aria-label="Código">
         <div className="detail__bar">
-          <h2>{tagOf(item.slug)}.jsx</h2>
+          <h2>{item.file}</h2>
           <button type="button" disabled={!code} onClick={() => copy('ai', aiPrompt(item, code))}>
             {copied === 'ai' ? <LuCheck /> : <LuSparkles />} {copied === 'ai' ? 'Copiado' : 'Copiar para IA'}
           </button>
