@@ -22,7 +22,12 @@ export default function Components() {
   const title = categories.find(c => c.id === category)?.label || 'Componentes'
 
   return (
-    <div className="container lib">
+    <div className="stack">
+      <header className="glow lib-hero">
+        <h1>{title}</h1>
+        <p>Mexa nas prévias à vontade: elas são os componentes de verdade. Abra um deles para ver em tamanho grande e copiar o código.</p>
+      </header>
+      <div className="lib">
       <aside className="lib-side" aria-label="Categorias">
         <button type="button" aria-pressed={!category} onClick={() => set('categoria', '')}>Todos <small>{components.length}</small></button>
         {categories.map(c => (
@@ -33,8 +38,6 @@ export default function Components() {
       </aside>
 
       <div className="lib-main">
-        <h1>{title}</h1>
-        <p className="lib-lead">Mexa nas prévias à vontade: elas são os componentes de verdade. Abra um deles para ver em tamanho grande e copiar o código.</p>
         <div className="lib-tools">
           <label className="lib-search">
             <LuSearch aria-hidden="true" />
@@ -56,6 +59,7 @@ export default function Components() {
               <button type="button" className="shell-btn" onClick={() => setParams({}, { replace: true })}>Limpar filtros</button>
             </div>
           )}
+      </div>
       </div>
     </div>
   )
