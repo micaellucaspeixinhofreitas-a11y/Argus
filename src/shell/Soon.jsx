@@ -16,7 +16,7 @@ export default function Soon({ tab }) {
               <ul>{planned.map(p => <li key={p}>{p}</li>)}</ul>
             </>
           )}
-          <Link className="shell-btn" to="/componentes">Ver os componentes</Link>
+          <Link className="shell-btn" to="/app/componentes">Ver os componentes</Link>
         </div>
         {/* página sendo desenhada: blocos que se completam em sequência */}
         <div className="soon__draft" aria-hidden="true">
