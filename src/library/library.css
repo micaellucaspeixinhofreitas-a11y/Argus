@@ -14,15 +14,13 @@
 .lib-card__info:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 
 /* galeria */
-.lib { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 48px; padding-block: 8px 60px; }
+.lib { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 40px; padding-block: 14px 60px; }
 .lib-side { position: sticky; top: 100px; align-self: start; display: grid; gap: 2px; }
 .lib-side button { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 10px; font-size: 15.5px; text-align: left; color: #aaa4bc; transition: background .2s, color .2s; }
 .lib-side button:hover { color: #fff; background: #ffffff0a; }
 .lib-side button[aria-pressed=true] { color: #fff; background: #241b38; font-weight: 500; }
 .lib-side small { font-size: 13px; font-variant-numeric: tabular-nums; }
-.lib-main h1 { font-size: clamp(32px, 4vw, 50px); letter-spacing: -.03em; }
-.lib-lead { margin-top: 14px; max-width: 40em; color: #c4bfd3; }
-.lib-tools { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 26px; }
+.lib-tools { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 26px; }
 .lib-search { flex: 1 1 240px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 12px; background: #0d0a15; border: 1px solid var(--line-2); }
 .lib-search:focus-within { border-color: var(--purple-2); }
 .lib-search svg { flex: none; color: #aaa4bc; }
