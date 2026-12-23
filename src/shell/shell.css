@@ -57,8 +57,25 @@
 .lock { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(560px, 74vh, 720px); padding: clamp(24px, 3.4vw, 48px); }
 .lock__art { position: absolute; inset: 0 0 auto; z-index: -1; height: 72%; display: grid; place-items: center; container-type: inline-size; }
 .lock__art b { font-size: min(39cqw, 440px); line-height: .8; font-weight: 600; letter-spacing: -.06em; color: #fff; }
-.lock__art span { position: relative; }
-.lock__art img { position: absolute; left: 50%; top: 50%; width: .62em; max-width: none; height: auto; transform: translate(-50%, -50%) rotate(14deg); filter: drop-shadow(0 34px 50px #1e0a4ad9); }
+.lock__art b { display: flex; translate: calc(var(--mx, 0) * -10px) calc(var(--my, 0) * -6px); transition: translate .6s var(--ease); }
+.lock__art span { position: relative; animation: lock-rise .9s var(--ease) both; }
+.lock__art span:nth-child(2) { animation-delay: .09s; }
+.lock__art span:nth-child(3) { animation-delay: .18s; }
+.lock__art em { position: absolute; left: 50%; top: 50%; width: .62em; margin: -.31em 0 0 -.31em; translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 18px); transition: translate .6s var(--ease), scale .5s var(--ease); animation: lock-fly 1.5s .35s cubic-bezier(.2,.9,.25,1) both; }
+.lock__art img { width: 100%; max-width: none; height: auto; rotate: 14deg; filter: drop-shadow(0 34px 50px #1e0a4ad9); animation: lock-float 5s 1.8s ease-in-out infinite; }
+/* mouse no botão de assinar: o foguete acelera */
+.lock:has(.pill:hover, .pill:focus-visible) em { translate: 12% -16%; scale: 1.14; }
+.lock:has(.pill:hover, .pill:focus-visible) .lock__sky i { animation-duration: 5s; }
+.lock:has(.pill:hover, .pill:focus-visible) img { animation: lock-shake .16s linear infinite; }
+/* estrelas passando */
+.lock__sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; mask-image: linear-gradient(#000 55%, transparent 92%); }
+.lock__sky i { position: absolute; inset: -340px 0 0; opacity: .8; background-image: radial-gradient(1.6px 1.6px at 40px 60px, #fff, transparent), radial-gradient(1.2px 1.2px at 190px 210px, #ddd6fe, transparent), radial-gradient(1.8px 1.8px at 280px 120px, #c4b5fd, transparent), radial-gradient(1.2px 1.2px at 120px 300px, #fff, transparent); background-size: 340px 340px; animation: lock-stars 14s linear infinite; }
+.lock__sky i + i { opacity: .4; background-position-x: 130px; animation-duration: 26s; }
+@keyframes lock-rise { from { transform: translateY(45%); opacity: 0; } }
+@keyframes lock-fly { from { transform: translate(-190%, 260%) rotate(24deg) scale(.5); opacity: 0; } 30% { opacity: 1; } }
+@keyframes lock-float { 50% { transform: translateY(-5%) rotate(-3deg); } }
+@keyframes lock-shake { 25% { transform: translate(1.5px, -1px); } 75% { transform: translate(-1.5px, 1px); } }
+@keyframes lock-stars { to { transform: translateY(340px); } }
 .lock__in { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px 48px; }
 .lock h1 { margin-top: 12px; max-width: 11em; text-wrap: balance; font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -.035em; }
 .lock__cta { flex: none; width: min(340px, 100%); display: grid; gap: 18px; }
@@ -103,4 +120,8 @@
   .lock__in { flex-direction: column; align-items: stretch; }
   .lock__cta { width: 100%; }
   .glow { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lock__art *, .lock__sky i, .lock:has(.pill:hover) img { animation: none; transition: none; }
+  .lock__art b, .lock__art em { translate: none; }
 }
