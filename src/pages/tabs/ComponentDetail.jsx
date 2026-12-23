@@ -21,7 +21,7 @@ ${code.trim()}
 export default function ComponentDetail() {
   const { slug } = useParams()
   const item = findComponent(slug)
-  return item ? <Detail key={slug} item={item} /> : <Navigate to="/componentes" replace />
+  return item ? <Detail key={slug} item={item} /> : <Navigate to="/app/componentes" replace />
 }
 
 function Detail({ item }) {
@@ -52,14 +52,14 @@ function Detail({ item }) {
 
   return (
     <div className="container detail">
-      <Link className="detail__back" to="/componentes"><LuArrowLeft aria-hidden="true" /> Componentes</Link>
+      <Link className="detail__back" to="/app/componentes"><LuArrowLeft aria-hidden="true" /> Componentes</Link>
       <div className="detail__head">
         <div>
           <h1>{item.name}</h1>
           <p>{item.text}</p>
         </div>
         <dl>
-          <div><dt>Categoria</dt><dd><Link to={`/componentes?categoria=${item.category}`}>{item.categoryLabel}</Link></dd></div>
+          <div><dt>Categoria</dt><dd><Link to={`/app/componentes?categoria=${item.category}`}>{item.categoryLabel}</Link></dd></div>
           <div><dt>Estilo</dt><dd>{item.style}</dd></div>
           <div><dt>Precisa de</dt><dd>Só React</dd></div>
         </dl>
