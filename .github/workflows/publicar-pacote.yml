@@ -1,0 +1,22 @@
+name: Publicar pacote
+on:
+  push:
+    branches: [envio]
+    paths: ['*.zip']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conferir e publicar
+        run: |
+          set -e
+          mv *.zip /tmp/pacote.zip
+          echo '987c2fbf6dc47178f21cca1eaa7c707fba50a3851168c2b86f39eab836ba62dd  /tmp/pacote.zip' | sha256sum -c
+          unzip -q /tmp/pacote.zip -d /tmp/pacote
+          git fetch /tmp/pacote/argus.bundle main
+          git push origin e532d26b80b7c2f2955303751bf9ec07fce66831:refs/heads/main
