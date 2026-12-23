@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { LuCheck, LuQrCode } from 'react-icons/lu'
+import { LuCheck, LuQrCode, LuX } from 'react-icons/lu'
 import { api, money, fmtDate, fmtInt } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import Payment from './Payment'
 import { planIcon } from '../lib/planIcon'
 import { burst } from './fx'
 import { PageSkeleton } from './Skeleton'
+import Pill from '../shell/Pill'
 
 const STATUS = {
   pending_payment: 'Aguardando pagamento',
@@ -67,13 +68,11 @@ export default function Subscription() {
 
   return (
     <div className="page">
-      <header className="page__head">
+      <header className="glow plans-hero">
         <div>
-          <img className="page__icon" src="/icons/coroa.webp" alt="" width="56" height="56" /><p className="eyebrow">// Planos</p><h1>Plano e <span className="grad">assinatura</span></h1>
-          <p className="muted">Compare limites, escolha a periodicidade, pague com Pix e acompanhe sua assinatura.</p>
+          <h1>Plano e assinatura</h1>
+          <p className="plans-hero__text">Compare limites, escolha a periodicidade, pague com Pix e acompanhe sua assinatura.</p>
         </div>
-      </header>
-
       <div className="card sub-status">
         <img className="sub-status__icon" src={planIcon(current)} alt="" width="48" height="48" />
         <div>
@@ -101,6 +100,7 @@ export default function Subscription() {
         )}
         {latest?.status === 'pending_payment' && <button className="btn-mini" disabled={busy} onClick={() => cancel(false)}>Desistir</button>}
       </div>
+      </header>
 
       {message && <p className="form-notice">{message}</p>}
       {error && <p className="form-error">{error}</p>}
@@ -128,10 +128,12 @@ export default function Subscription() {
                 <li><LuCheck /> {fmtInt(p.monthly_credits)} créditos por mês</li>
                 <li><LuCheck /> Até {fmtInt(p.daily_limit)} {p.daily_limit === 1 ? 'busca' : 'buscas'} por dia</li>
                 {(p.features || []).filter(f => !/créditos por mês|leads por dia|buscas por dia/i.test(f)).map(f => <li key={f}><LuCheck /> {f}</li>)}
+                {/* a área Criação de sites é só dos planos pagos (ver ProOnly.jsx) */}
+                {free ? <li className="is-off"><LuX aria-label="Não inclui:" /> Criação de sites</li> : <li><LuCheck /> Criação de sites, com a biblioteca de componentes</li>}
               </ul>
               {isCurrent ? <span className="flag flag--fit">Plano atual</span>
                 : free ? <span className="muted small">Disponível sem assinatura</span>
-                : <button className="btn btn--primary btn--sm btn--block" onClick={() => setCheckout(p.id)}><LuQrCode /> {current.subscription_id ? 'Trocar para este plano' : 'Assinar com Pix'}</button>}
+                : <Pill onClick={() => setCheckout(p.id)}>{current.subscription_id ? 'Trocar para este plano' : 'Assinar com Pix'}</Pill>}
             </article>
           )
         })}
