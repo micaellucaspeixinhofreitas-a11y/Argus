@@ -69,7 +69,7 @@ export default function Sidebar({ open, onClose }) {
 
         <nav className="sb__group">
           <p className="sb__title">Criação de sites</p>
-          {tabs.map(t => link({ to: t.path, icon: <t.icon />, label: t.label, extra: t.Page ? null : 'Em breve' }))}
+          {tabs.map(t => link({ to: t.path, icon: <t.icon />, label: t.label, extra: !pro && !user?.is_admin ? 'Pro' : t.Page ? null : 'Em breve' }))}
         </nav>
 
         <nav className="sb__group">
