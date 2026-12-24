@@ -1,4 +1,4 @@
-name: Carrossel das ferramentas
+name: Carrossel de boas-vindas
 on:
   push:
     branches: [envio]
@@ -20,67 +20,25 @@ jobs:
         run: |
           set -e
           git checkout -B pronto origin/main
-          D=src/components/LiquidDrag
-          R=https://raw.githubusercontent.com/DavidHDev/react-bits/cce4edecaebd447b2c44f79d9678b1b0967fd6b3
-          mkdir -p $D
-          curl -fsS -o $D/LiquidDrag.jsx $R/src/content/Components/LiquidDrag/LiquidDrag.jsx
-          curl -fsS -o $D/LiquidDrag.css $R/src/content/Components/LiquidDrag/LiquidDrag.css
-          curl -fsS -o $D/LICENCA.txt $R/LICENSE.md
-          cat > src/platform/ToolsCarousel.jsx <<'FIM'
-          import { useState } from 'react'
-          import { Link } from 'react-router-dom'
-          import { LuChevronRight } from 'react-icons/lu'
-          import LiquidDrag from '../components/LiquidDrag/LiquidDrag'
-
-          // Carrossel das ferramentas da plataforma: arraste, use as setas da tela ou do teclado
-          const TOOLS = [
-            { title: 'Prospectar', image: '/icons/vazio-mapa.webp', background: '#cdc3f6', color: '#1d1140', imageScale: 1.15, to: '/app/prospectar', text: 'Marque uma área no mapa e encontre as empresas que estão nela.' },
-            { title: 'Leads', image: '/icons/vazio-leads.webp', background: '#bcd3f5', color: '#0f1f3d', imageScale: 1.1, to: '/app/leads', text: 'As empresas que você capturou, com contato e etapa da venda.' },
-            { title: 'Buscas salvas', image: '/icons/vazio-buscas.webp', background: '#efc9e6', color: '#3a1033', imageScale: 1.1, to: '/app/buscas', text: 'Repita uma prospecção que deu certo sem configurar tudo de novo.' },
-            { title: 'Componentes', image: '/icons/codigo.webp', background: '#c3e6e4', color: '#0c2f33', imageScale: 0.95, to: '/app/componentes', text: 'Peças prontas para criar sites, funcionando na tela.' },
-          ]
-
-          export default function ToolsCarousel() {
-            const [index, setIndex] = useState(0)
-            const tool = TOOLS[index]
-            return (
-              <section className="tools" aria-label="Ferramentas da Argus">
-                <div className="tools__stage">
-                  <LiquidDrag items={TOOLS} onIndexChange={setIndex} fontFamily="Sora, Helvetica Neue, Arial, sans-serif" fontWeight={600} ariaLabel="Ferramentas da Argus" />
-                </div>
-                <div className="tools__bar">
-                  <p>{tool.text}</p>
-                  <Link to={tool.to} viewTransition className="btn btn--primary btn--sm">Abrir {tool.title} <LuChevronRight aria-hidden="true" /></Link>
-                </div>
-              </section>
-            )
-          }
+          cat > /tmp/bv.py <<'FIM'
+          def troca(f,*p):
+            s=open(f).read()
+            for a,b in p:
+              assert s.count(a)==1,a; s=s.replace(a,b)
+            open(f,'w').write(s)
+          C="      <Suspense fallback={<div className=\"tools tools--wait\" />}><ToolsCarousel /></Suspense>\n\n"
+          troca('src/platform/Dashboard.jsx',(C,''),("      {empty && (\n        <div className=\"card dash__welcome\">","      {/* apresentação da plataforma: só até a primeira prospecção */}\n      {empty && <Suspense fallback={<div className=\"tools tools--wait\" />}><ToolsCarousel /></Suspense>}\n\n      {empty && (\n        <div className=\"card dash__welcome\">"))
+          troca('src/platform/ToolsCarousel.jsx',
+           ("background: '#cdc3f6', color: '#1d1140'","background: '#1f1440', color: '#efe9ff'"),
+           ("background: '#bcd3f5', color: '#0f1f3d'","background: '#10204a', color: '#e6eeff'"),
+           ("background: '#efc9e6', color: '#3a1033'","background: '#35123f', color: '#fbe9ff'"),
+           ("background: '#c3e6e4', color: '#0c2f33'","background: '#0c2b3a', color: '#e2f7ff'"))
           FIM
-          cat >> src/platform/app.css <<'FIM'
-
-          /* carrossel das ferramentas no Dashboard */
-          .tools { overflow: hidden; border-radius: 20px; border: 1px solid var(--line, rgba(255, 255, 255, .08)); background: var(--s1, #141418); }
-          .tools__stage { height: clamp(280px, 38vw, 460px); }
-          .tools .liquid-drag { aspect-ratio: auto; }
-          .tools--wait { height: calc(clamp(280px, 38vw, 460px) + 66px); }
-          .tools__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; }
-          .tools__bar p { margin: 0; font-size: 14.5px; }
-          .tools__bar .btn { flex: none; }
-          @media (max-width: 640px) { .tools__bar { flex-direction: column; align-items: stretch; } .tools__bar p { min-height: 3em; } .tools__bar .btn { justify-content: center; } }
-          FIM
-          cat > /tmp/painel.py <<'FIM'
-          f='src/platform/Dashboard.jsx'; s=open(f).read()
-          for a,b in (("import { useEffect, useMemo, useState } from 'react'","import { Suspense, lazy, useEffect, useMemo, useState } from 'react'"),
-            ("import { waLink } from '../lib/whatsapp'\n","import { waLink } from '../lib/whatsapp'\n\nconst ToolsCarousel = lazy(() => import('./ToolsCarousel'))\n"),
-            ("        intro\n      />\n\n      <section","        intro\n      />\n\n      <Suspense fallback={<div className=\"tools tools--wait\" />}><ToolsCarousel /></Suspense>\n\n      <section")):
-            assert s.count(a)==1,a; s=s.replace(a,b)
-          open(f,'w').write(s)
-          FIM
-          python3 /tmp/painel.py
+          python3 /tmp/bv.py
           npm install --no-audit --no-fund --no-save
           npm run build
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add src
-          git commit -q -m 'Carrossel das ferramentas no Dashboard (LiquidDrag, de React Bits)'
+          git commit -q -m 'Carrossel vira boas-vindas para contas novas, com fundos escuros'
           git push -f origin pronto
