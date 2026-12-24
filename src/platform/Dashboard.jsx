@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone } from 'react-icons/lu'
 import { api, fmtInt, fmtDate, fmtDateTime } from '../lib/api'
@@ -15,6 +15,8 @@ import { Delete02Icon, WhatsappIcon, PlayIcon } from '@hugeicons/core-free-icons
 import { toDraft } from './Saved'
 import AnalyticsChart from './AnalyticsChart'
 import { waLink } from '../lib/whatsapp'
+
+const ToolsCarousel = lazy(() => import('./ToolsCarousel'))
 
 // cores das linhas deslizáveis, no tom dos cartões da plataforma
 const SWIPE = { actionColor: '#e5484d', drawerColor: '#27272f', rowColor: '#141418', textColor: '#ededf0', height: 60, radius: 12, actionWidth: 84 }
@@ -263,6 +265,8 @@ export default function Dashboard() {
         textAutoHide
         intro
       />
+
+      <Suspense fallback={<div className="tools tools--wait" />}><ToolsCarousel /></Suspense>
 
       <section className="dash__row dash__row--main">
         <div className="card dash__chart">
