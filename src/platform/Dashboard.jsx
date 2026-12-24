@@ -233,6 +233,9 @@ export default function Dashboard() {
       </header>
       {error && <p className="form-error">{error}</p>}
 
+      {/* apresentação da plataforma: só até a primeira prospecção */}
+      {empty && <Suspense fallback={<div className="tools tools--wait" />}><ToolsCarousel /></Suspense>}
+
       {empty && (
         <div className="card dash__welcome">
           <img src="/icons/foguete.webp" alt="" width="96" height="96" />
@@ -265,8 +268,6 @@ export default function Dashboard() {
         textAutoHide
         intro
       />
-
-      <Suspense fallback={<div className="tools tools--wait" />}><ToolsCarousel /></Suspense>
 
       <section className="dash__row dash__row--main">
         <div className="card dash__chart">
