@@ -1,6 +1,7 @@
 // Exemplo do autor que roda na prévia de cada componente.
 // lib: pasta do autor · dark: tema escuro · page: exemplo de página inteira, com rolagem
 export const originals = {
+  'glass-folder-cards': { lib: 'kedhareswer', dark: false, page: true, load: () => import('./kedhareswer/demo/glass-folder-cards-demo') },
   'animated-circular-progress-bar': { lib: 'magic-ui', dark: true, page: false, load: () => import('./magic-ui/registry/example/animated-circular-progress-bar-demo') },
   'animated-gradient-text': { lib: 'magic-ui', dark: true, page: false, load: () => import('./magic-ui/registry/example/animated-gradient-text-demo') },
   'animated-grid-pattern': { lib: 'magic-ui', dark: true, page: false, load: () => import('./magic-ui/registry/example/animated-grid-pattern-demo') },
