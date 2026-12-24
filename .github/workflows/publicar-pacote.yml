@@ -1,4 +1,4 @@
-name: Regravar dois videos
+name: Adicionar componente
 on:
   push:
     branches: [envio]
@@ -6,9 +6,9 @@ on:
 permissions:
   contents: write
 jobs:
-  regravar:
+  adicionar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,43 +16,79 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Preparar
+      - name: Adicionar o componente
         run: |
           set -e
-          cp pacote.py grava.py /tmp/
-          git worktree add /tmp/wt origin/main
-          (cd /tmp/wt && python3 /tmp/pacote.py)
-          git checkout -B pronto origin/pronto
+          cp pasta.txt grava.py /tmp/
+          git checkout -B pronto origin/main
+          cat > /tmp/pasta.py <<'FIM'
+          import os
+          T=open('/tmp/pasta.txt').read(); a,b=T.split('// --- Demo ---\n'); a=a.split('// --- Component ---\n')[1].strip()+'\n'
+          D='src/library/originals/kedhareswer/'; os.makedirs(D+'components/ui',exist_ok=True); os.makedirs(D+'demo',exist_ok=True)
+          open(D+'components/ui/glass-folder-cards.tsx','w').write(a); open(D+'demo/glass-folder-cards-demo.tsx','w').write(b.strip()+'\n')
+          mit=open('src/library/originals/kokonut/LICENCA.txt').read().split('\n\n',2)[2]
+          open(D+'LICENCA.txt','w').write('MIT License\n\nCopyright (c) 2026 Kedhareswer Naidu (https://21st.dev/@kedhareswer)\n\n'+mit)
+          open(D+'estilo.css','w').write('''/* Cores do shadcn/ui usadas pelo exemplo do autor */
+          @import 'tailwindcss' source(none);
+          @import '@fontsource-variable/geist';
+          @import '@fontsource-variable/geist-mono';
+          @source '.';
+          @theme {
+            --color-background: #fff;
+            --color-foreground: #0a0a0a;
+            --color-muted-foreground: #737373;
+            --font-sans: 'Geist Variable', sans-serif;
+            --font-mono: 'Geist Mono Variable', monospace;
+          }
+          ''')
+          def troca(f,*p):
+            s=open(f).read()
+            for x,y in p: assert s.count(x)==1,(f,x,s.count(x)); s=s.replace(x,y)
+            open(f,'w').write(s)
+          troca('src/library/originals/indice.js',
+           ('\n  }\n}\n\nexport const index = [\n','''
+            },
+            "kedhareswer": {
+              "name": "Kedhareswer Naidu",
+              "repo": "https://21st.dev/@kedhareswer/components/"
+            }
+          }
+
+          export const index = [
+            {"slug": "glass-folder-cards", "name": "Glass Folder Cards", "category": "cards", "style": "Luminoso", "text": "Pastas de vidro que abrem e mostram os arquivos em leque.", "lib": "kedhareswer", "zoom": 0.66, "url": "https://21st.dev/@kedhareswer/components/glass-folder-cards", "demo": "demo/glass-folder-cards-demo.tsx", "files": ["components/ui/glass-folder-cards.tsx", "demo/glass-folder-cards-demo.tsx"]},
+          '''))
+          troca('src/library/originals/entradas.js',("export const originals = {\n","export const originals = {\n  'glass-folder-cards': { lib: 'kedhareswer', dark: false, page: true, load: () => import('./kedhareswer/demo/glass-folder-cards-demo') },\n"))
+          troca('src/library/catalog.js',('function originalFiles({ slug, lib, files, demo, css }) {','function originalFiles({ slug, lib, files, demo, css, url }) {'),
+           ('(licença MIT): ${repo}${files[0]}\\n`','(licença MIT): ${url || repo + files[0]}\\n`'),
+           ('url: authors[e.lib].repo + e.files[0]','url: e.url || authors[e.lib].repo + e.files[0]'),
+           ("install: `npm install ${(e.deps || []).join(' ')}`","install: e.deps?.length ? `npm install ${e.deps.join(' ')}` : ''"))
+          troca('src/pages/tabs/ComponentDetail.jsx',('Rode "${item.original.install}" e instale o que mais faltar.','${item.original.install ? `Rode "${item.original.install}" e instale o que mais faltar.` : "Instale o que faltar."}'))
+          troca('src/library/library.css',(".detail__stage:has(.lib-live) .detail__replay { right: 26px; }\n",'''.detail__stage:has(.lib-live) .detail__replay { right: 26px; }
+          /* o Chrome recorta errado os vidros (backdrop-filter) dentro de moldura arredondada: aqui a moldura é reta e os cantos são pintados por cima */
+          .detail__stage:has(.lib-live):not(:fullscreen) { border-radius: 0; border-color: transparent; }
+          .detail__stage:has(.lib-live):not(:fullscreen)::after { content: ''; position: absolute; inset: -1px; z-index: 2; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 0 12px #08070c; pointer-events: none; }
+          '''))
+          import json
+          json.dump([{'slug':'glass-folder-cards','lib':'kedhareswer','mode':'c','secs':9.0,'zoom':0.66}],open('/tmp/meta.json','w'))
+          s=open('/tmp/grava.py').read()
+          s=s.replace('C={\n','C={"glass-folder-cards":c((.203,.5),(.292,.576),(.5,.5),(.797,.5)),\n',1).replace('COVER={','COVER={"glass-folder-cards":.95,',1)
+          open('/tmp/grava3.py','w').write(s)
+          FIM
+          python3 /tmp/pasta.py
           npm install --no-audit --no-fund
           npm run build
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-noto-cjk
-          pip install -q --break-system-packages playwright
-          python3 -m playwright install --with-deps chromium
-          npm i --silent --prefix /tmp/si simple-icons@11
-          cat > /tmp/icones.js <<'E'
-          const o={};
-          Object.values(require('/tmp/si/node_modules/simple-icons')).forEach(i=>{if(i.slug)o[i.slug]=i.svg.replace('<svg ','<svg fill="#'+i.hex+'" ')});
-          require('fs').writeFileSync('/tmp/si.json',JSON.stringify(o));
-          E
-          node /tmp/icones.js
-          cat > /tmp/ajuste.py <<'E'
-          s=open('/tmp/grava.py').read()
-          s=s.replace("await g.add_init_script(MM);","await g.route('https://cdn.simpleicons.org/**',ico); await g.add_init_script(MM);",1)
-          s=s.replace("async def rec(b,m):","SI=json.load(open('/tmp/si.json'))\nasync def ico(r):\n  k=r.request.url.split('/')[3]\n  await r.fulfill(body=SI.get(k,''),status=200 if k in SI else 404,content_type='image/svg+xml',headers={'access-control-allow-origin':'*'})\nasync def rec(b,m):",1)
-          s=s.replace("  for q in range(150):","  await g.evaluate('[...document.images].forEach(i=>{i.loading=\"eager\"})')\n  for q in range(150):",1)
-          s=s.replace("  for _ in range(6):","  await g.evaluate('Promise.all([...document.images].map(i=>i.decode().catch(()=>0))).then(()=>0)')\n  for _ in range(6):",1)
-          open('/tmp/grava2.py','w').write(s)
-          E
-          python3 /tmp/ajuste.py
-      - name: Regravar e guardar
+      - name: Gravar e guardar
         run: |
           set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
+          pip install -q --break-system-packages playwright
+          python3 -m playwright install --with-deps chromium
           python3 -m http.server 4467 -d dist >/dev/null 2>&1 &
           sleep 2
-          J=1 python3 /tmp/grava2.py image-trail icon-cloud
+          J=1 python3 /tmp/grava3.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/videos
-          git commit -q -m 'Regrava os videos de image-trail e icon-cloud'
-          git push origin pronto
+          git add src public/videos
+          git commit -q -m 'Componente Glass Folder Cards, de Kedhareswer Naidu'
+          git push -f origin pronto
