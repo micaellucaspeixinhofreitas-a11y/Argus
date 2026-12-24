@@ -13,7 +13,7 @@ const aiPrompt = (item, files) => [
   [
     'Regras:',
     item.original
-      ? `- Ele precisa de ${item.original.needs.join(', ')}. Rode "${item.original.install}" e instale o que mais faltar.\n- Mantenha o crédito no topo do arquivo. O projeto usa o atalho "@/" para a pasta principal.`
+      ? `- Ele precisa de ${item.original.needs.join(', ')}. ${item.original.install ? `Rode "${item.original.install}" e instale o que mais faltar.` : "Instale o que faltar."}\n- Mantenha o crédito no topo do arquivo. O projeto usa o atalho "@/" para a pasta principal.`
       : '- Ele não precisa de nenhuma biblioteca além do React.',
     '- Crie os arquivos com os nomes indicados abaixo.',
     '- Adapte textos e cores ao meu projeto, sem mudar o comportamento.',

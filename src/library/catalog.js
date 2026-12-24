@@ -55,9 +55,9 @@ const modules = import.meta.glob('./items/*.jsx', { eager: true, import: 'defaul
 const sources = import.meta.glob(['./items/*.jsx', './originals/**/*.{ts,tsx,css}'], { query: '?raw', import: 'default' })
 
 // arquivos mostrados na página do componente original, com o crédito no topo do primeiro
-function originalFiles({ slug, lib, files, demo, css }) {
+function originalFiles({ slug, lib, files, demo, css, url }) {
   const { name, repo } = authors[lib]
-  const credit = `// ${name} (licença MIT): ${repo}${files[0]}\n`
+  const credit = `// ${name} (licença MIT): ${url || repo + files[0]}\n`
   const list = files.map((path, n) => {
     const load = sources[`./originals/${lib}/${path}`]
     return { name: path, label: path === demo ? 'exemplo.tsx' : path.split('/').pop(), load: n ? load : () => load().then(code => credit + code) }
@@ -67,7 +67,7 @@ function originalFiles({ slug, lib, files, demo, css }) {
 }
 
 const entries = [
-  ...index.map(e => ({ ...e, fill: true, original: { author: authors[e.lib].name, url: authors[e.lib].repo + e.files[0], needs: ['Tailwind CSS', ...(e.needs || [])], install: `npm install ${(e.deps || []).join(' ')}` } })),
+  ...index.map(e => ({ ...e, fill: true, original: { author: authors[e.lib].name, url: e.url || authors[e.lib].repo + e.files[0], needs: ['Tailwind CSS', ...(e.needs || [])], install: e.deps?.length ? `npm install ${e.deps.join(' ')}` : '' } })),
   ...own,
 ]
 

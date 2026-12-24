@@ -85,6 +85,9 @@
 .detail__stage:fullscreen { border-radius: 0; border: 0; }
 .detail__stage:fullscreen .lib-stage.is-large.is-fill { height: 100%; }
 .detail__stage:has(.lib-live) .detail__replay { right: 26px; }
+/* o Chrome recorta errado os vidros (backdrop-filter) dentro de moldura arredondada: aqui a moldura é reta e os cantos são pintados por cima */
+.detail__stage:has(.lib-live):not(:fullscreen) { border-radius: 0; border-color: transparent; }
+.detail__stage:has(.lib-live):not(:fullscreen)::after { content: ''; position: absolute; inset: -1px; z-index: 2; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 0 12px #08070c; pointer-events: none; }
 .detail__stage .detail__full { top: 64px; }
 .detail__files { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 4px; margin-left: -10px; }
 .detail__bar .detail__files button { flex: none; padding: 0 12px; font: 500 14px/1 var(--mono); color: #aaa4bc; background: none; }

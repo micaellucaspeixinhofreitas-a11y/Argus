@@ -19,10 +19,15 @@ export const authors = {
   "ui-layouts": {
     "name": "UI Layouts",
     "repo": "https://github.com/ui-layouts/uilayouts/blob/main/apps/ui-layout/"
+  },
+  "kedhareswer": {
+    "name": "Kedhareswer Naidu",
+    "repo": "https://21st.dev/@kedhareswer/components/"
   }
 }
 
 export const index = [
+  {"slug": "glass-folder-cards", "name": "Glass Folder Cards", "category": "cards", "style": "Luminoso", "text": "Pastas de vidro que abrem e mostram os arquivos em leque.", "lib": "kedhareswer", "zoom": 0.66, "url": "https://21st.dev/@kedhareswer/components/glass-folder-cards", "demo": "demo/glass-folder-cards-demo.tsx", "files": ["components/ui/glass-folder-cards.tsx", "demo/glass-folder-cards-demo.tsx"]},
   {"slug": "sticky-scroll", "name": "Sticky Scroll", "category": "galerias", "style": "Vibrante", "text": "As fotos do meio ficam paradas enquanto as dos lados sobem.", "lib": "ui-layouts", "files": ["registry/components/extra/sticky-scroll.tsx"], "deps": ["lenis"], "needs": ["Lenis"]},
   {"slug": "lenticular-card", "name": "Lenticular Card", "category": "galerias", "style": "Vibrante", "text": "A foto muda conforme o cartão se inclina.", "lib": "kokonut", "files": ["components/kokonutui/lenticular-card.tsx", "lib/utils.ts"], "deps": ["clsx", "tailwind-merge"]},
   {"slug": "image-trail", "name": "Image Trail", "category": "galerias", "style": "Vibrante", "text": "As fotos surgem no rastro do mouse.", "lib": "fancy", "demo": "fancy/examples/image/image-trail-demo.tsx", "files": ["fancy/components/image/image-trail.tsx", "utils/demo-images.ts", "fancy/examples/image/image-trail-demo.tsx", "lib/utils.ts"], "deps": ["clsx", "motion", "tailwind-merge"], "needs": ["Motion", "as cores do shadcn/ui"]},
