@@ -1,4 +1,4 @@
-name: Adicionar componente
+name: Carrossel das ferramentas
 on:
   push:
     branches: [envio]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   adicionar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,79 +16,71 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Adicionar o componente
+      - name: Montar, compilar e guardar
         run: |
           set -e
-          cp pasta.txt grava.py /tmp/
           git checkout -B pronto origin/main
-          cat > /tmp/pasta.py <<'FIM'
-          import os
-          T=open('/tmp/pasta.txt').read(); a,b=T.split('// --- Demo ---\n'); a=a.split('// --- Component ---\n')[1].strip()+'\n'
-          D='src/library/originals/kedhareswer/'; os.makedirs(D+'components/ui',exist_ok=True); os.makedirs(D+'demo',exist_ok=True)
-          open(D+'components/ui/glass-folder-cards.tsx','w').write(a); open(D+'demo/glass-folder-cards-demo.tsx','w').write(b.strip()+'\n')
-          mit=open('src/library/originals/kokonut/LICENCA.txt').read().split('\n\n',2)[2]
-          open(D+'LICENCA.txt','w').write('MIT License\n\nCopyright (c) 2026 Kedhareswer Naidu (https://21st.dev/@kedhareswer)\n\n'+mit)
-          open(D+'estilo.css','w').write('''/* Cores do shadcn/ui usadas pelo exemplo do autor */
-          @import 'tailwindcss' source(none);
-          @import '@fontsource-variable/geist';
-          @import '@fontsource-variable/geist-mono';
-          @source '.';
-          @theme {
-            --color-background: #fff;
-            --color-foreground: #0a0a0a;
-            --color-muted-foreground: #737373;
-            --font-sans: 'Geist Variable', sans-serif;
-            --font-mono: 'Geist Mono Variable', monospace;
-          }
-          ''')
-          def troca(f,*p):
-            s=open(f).read()
-            for x,y in p: assert s.count(x)==1,(f,x,s.count(x)); s=s.replace(x,y)
-            open(f,'w').write(s)
-          troca('src/library/originals/indice.js',
-           ('\n  }\n}\n\nexport const index = [\n','''
-            },
-            "kedhareswer": {
-              "name": "Kedhareswer Naidu",
-              "repo": "https://21st.dev/@kedhareswer/components/"
-            }
-          }
+          D=src/components/LiquidDrag
+          R=https://raw.githubusercontent.com/DavidHDev/react-bits/cce4edecaebd447b2c44f79d9678b1b0967fd6b3
+          mkdir -p $D
+          curl -fsS -o $D/LiquidDrag.jsx $R/src/content/Components/LiquidDrag/LiquidDrag.jsx
+          curl -fsS -o $D/LiquidDrag.css $R/src/content/Components/LiquidDrag/LiquidDrag.css
+          curl -fsS -o $D/LICENCA.txt $R/LICENSE.md
+          cat > src/platform/ToolsCarousel.jsx <<'FIM'
+          import { useState } from 'react'
+          import { Link } from 'react-router-dom'
+          import { LuChevronRight } from 'react-icons/lu'
+          import LiquidDrag from '../components/LiquidDrag/LiquidDrag'
 
-          export const index = [
-            {"slug": "glass-folder-cards", "name": "Glass Folder Cards", "category": "cards", "style": "Luminoso", "text": "Pastas de vidro que abrem e mostram os arquivos em leque.", "lib": "kedhareswer", "zoom": 0.66, "url": "https://21st.dev/@kedhareswer/components/glass-folder-cards", "demo": "demo/glass-folder-cards-demo.tsx", "files": ["components/ui/glass-folder-cards.tsx", "demo/glass-folder-cards-demo.tsx"]},
-          '''))
-          troca('src/library/originals/entradas.js',("export const originals = {\n","export const originals = {\n  'glass-folder-cards': { lib: 'kedhareswer', dark: false, page: true, load: () => import('./kedhareswer/demo/glass-folder-cards-demo') },\n"))
-          troca('src/library/catalog.js',('function originalFiles({ slug, lib, files, demo, css }) {','function originalFiles({ slug, lib, files, demo, css, url }) {'),
-           ('(licença MIT): ${repo}${files[0]}\\n`','(licença MIT): ${url || repo + files[0]}\\n`'),
-           ('url: authors[e.lib].repo + e.files[0]','url: e.url || authors[e.lib].repo + e.files[0]'),
-           ("install: `npm install ${(e.deps || []).join(' ')}`","install: e.deps?.length ? `npm install ${e.deps.join(' ')}` : ''"))
-          troca('src/pages/tabs/ComponentDetail.jsx',('Rode "${item.original.install}" e instale o que mais faltar.','${item.original.install ? `Rode "${item.original.install}" e instale o que mais faltar.` : "Instale o que faltar."}'))
-          troca('src/library/library.css',(".detail__stage:has(.lib-live) .detail__replay { right: 26px; }\n",'''.detail__stage:has(.lib-live) .detail__replay { right: 26px; }
-          /* o Chrome recorta errado os vidros (backdrop-filter) dentro de moldura arredondada: aqui a moldura é reta e os cantos são pintados por cima */
-          .detail__stage:has(.lib-live):not(:fullscreen) { border-radius: 0; border-color: transparent; }
-          .detail__stage:has(.lib-live):not(:fullscreen)::after { content: ''; position: absolute; inset: -1px; z-index: 2; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 0 12px #08070c; pointer-events: none; }
-          '''))
-          import json
-          json.dump([{'slug':'glass-folder-cards','lib':'kedhareswer','mode':'c','secs':9.0,'zoom':0.66}],open('/tmp/meta.json','w'))
-          s=open('/tmp/grava.py').read()
-          s=s.replace('C={\n','C={"glass-folder-cards":c((.203,.5),(.292,.576),(.5,.5),(.797,.5)),\n',1).replace('COVER={','COVER={"glass-folder-cards":.95,',1)
-          open('/tmp/grava3.py','w').write(s)
+          // Carrossel das ferramentas da plataforma: arraste, use as setas da tela ou do teclado
+          const TOOLS = [
+            { title: 'Prospectar', image: '/icons/vazio-mapa.webp', background: '#cdc3f6', color: '#1d1140', imageScale: 1.15, to: '/app/prospectar', text: 'Marque uma área no mapa e encontre as empresas que estão nela.' },
+            { title: 'Leads', image: '/icons/vazio-leads.webp', background: '#bcd3f5', color: '#0f1f3d', imageScale: 1.1, to: '/app/leads', text: 'As empresas que você capturou, com contato e etapa da venda.' },
+            { title: 'Buscas salvas', image: '/icons/vazio-buscas.webp', background: '#efc9e6', color: '#3a1033', imageScale: 1.1, to: '/app/buscas', text: 'Repita uma prospecção que deu certo sem configurar tudo de novo.' },
+            { title: 'Componentes', image: '/icons/codigo.webp', background: '#c3e6e4', color: '#0c2f33', imageScale: 0.95, to: '/app/componentes', text: 'Peças prontas para criar sites, funcionando na tela.' },
+          ]
+
+          export default function ToolsCarousel() {
+            const [index, setIndex] = useState(0)
+            const tool = TOOLS[index]
+            return (
+              <section className="tools" aria-label="Ferramentas da Argus">
+                <div className="tools__stage">
+                  <LiquidDrag items={TOOLS} onIndexChange={setIndex} fontFamily="Sora, Helvetica Neue, Arial, sans-serif" fontWeight={600} ariaLabel="Ferramentas da Argus" />
+                </div>
+                <div className="tools__bar">
+                  <p>{tool.text}</p>
+                  <Link to={tool.to} viewTransition className="btn btn--primary btn--sm">Abrir {tool.title} <LuChevronRight aria-hidden="true" /></Link>
+                </div>
+              </section>
+            )
+          }
           FIM
-          python3 /tmp/pasta.py
-          npm install --no-audit --no-fund
+          cat >> src/platform/app.css <<'FIM'
+
+          /* carrossel das ferramentas no Dashboard */
+          .tools { overflow: hidden; border-radius: 20px; border: 1px solid var(--line, rgba(255, 255, 255, .08)); background: var(--s1, #141418); }
+          .tools__stage { height: clamp(280px, 38vw, 460px); }
+          .tools .liquid-drag { aspect-ratio: auto; }
+          .tools--wait { height: calc(clamp(280px, 38vw, 460px) + 66px); }
+          .tools__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; }
+          .tools__bar p { margin: 0; font-size: 14.5px; }
+          .tools__bar .btn { flex: none; }
+          @media (max-width: 640px) { .tools__bar { flex-direction: column; align-items: stretch; } .tools__bar p { min-height: 3em; } .tools__bar .btn { justify-content: center; } }
+          FIM
+          cat > /tmp/painel.py <<'FIM'
+          f='src/platform/Dashboard.jsx'; s=open(f).read()
+          for a,b in (("import { useEffect, useMemo, useState } from 'react'","import { Suspense, lazy, useEffect, useMemo, useState } from 'react'"),
+            ("import { waLink } from '../lib/whatsapp'\n","import { waLink } from '../lib/whatsapp'\n\nconst ToolsCarousel = lazy(() => import('./ToolsCarousel'))\n"),
+            ("        intro\n      />\n\n      <section","        intro\n      />\n\n      <Suspense fallback={<div className=\"tools tools--wait\" />}><ToolsCarousel /></Suspense>\n\n      <section")):
+            assert s.count(a)==1,a; s=s.replace(a,b)
+          open(f,'w').write(s)
+          FIM
+          python3 /tmp/painel.py
+          npm install --no-audit --no-fund --no-save
           npm run build
-      - name: Gravar e guardar
-        run: |
-          set -e
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
-          pip install -q --break-system-packages playwright
-          python3 -m playwright install --with-deps chromium
-          python3 -m http.server 4467 -d dist >/dev/null 2>&1 &
-          sleep 2
-          J=1 python3 /tmp/grava3.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src public/videos
-          git commit -q -m 'Componente Glass Folder Cards, de Kedhareswer Naidu'
+          git add src
+          git commit -q -m 'Carrossel das ferramentas no Dashboard (LiquidDrag, de React Bits)'
           git push -f origin pronto
