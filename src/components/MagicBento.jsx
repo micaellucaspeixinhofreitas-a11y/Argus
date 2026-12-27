@@ -69,7 +69,6 @@ const THEMES = {
 
 const INK = { dark: [244, 244, 245], light: [24, 24, 27] };
 const MIN_CELL = 150;
-const MIN_PAIR = 200;
 const STAGGER = 80;
 const TILT = 6;
 const MAGNET = 6;
@@ -470,6 +469,7 @@ const MagicBento = ({
   items = DEFAULT_ITEMS,
   columns = 4,
   rowHeight = 200,
+  minPair = 200,
   gap = 12,
   radius = 20,
   theme = 'dark',
@@ -502,6 +502,7 @@ const MagicBento = ({
     items,
     columns: Math.max(1, Math.round(columns)),
     gap: Math.max(0, gap),
+    minPair,
     enableBorderGlow,
     enableSpotlight,
     spotlightRadius: Math.max(40, spotlightRadius),
@@ -891,7 +892,7 @@ const MagicBento = ({
       const s = settingsRef.current;
       const width = root.clientWidth;
       const cell = count => (width - s.gap * (count - 1)) / count;
-      const next = cell(s.columns) >= MIN_CELL ? s.columns : s.columns >= 2 && cell(2) >= MIN_PAIR ? 2 : 1;
+      const next = cell(s.columns) >= MIN_CELL ? s.columns : s.columns >= 2 && cell(2) >= s.minPair ? 2 : 1;
       setCols(next);
       dirty = true;
       wake();

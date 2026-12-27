@@ -7,39 +7,38 @@ import Maintenance from '../pages/Maintenance'
 import AnnouncementBar from '../components/AnnouncementBar'
 import { initFx } from './fx'
 import { api, fmtInt } from '../lib/api'
-import Prospect from './Prospect'
 import Dashboard from './Dashboard'
-import Leads from './Leads'
-import Saved from './Saved'
-import Credits from './Credits'
-import Subscription from './Subscription'
-import Admin from './Admin'
-import Account from './Account'
 import Sidebar from './Sidebar'
 import ProOnly from './ProOnly'
 import Soon from '../shell/Soon'
 import { tabs } from '../tabs'
+import { emptyConfig } from '../lib/draft'
 import './platform.css'
 import './app.css'
 import '../shell/shell.css'
 
 const ComponentDetail = lazy(() => import('../pages/tabs/ComponentDetail'))
 
+// O Dashboard abre primeiro; as outras telas são baixadas logo depois, com o navegador livre, para o clique no menu ser imediato
+const screens = {
+  Prospect: () => import('./Prospect'), Leads: () => import('./Leads'), Saved: () => import('./Saved'), Credits: () => import('./Credits'),
+  Subscription: () => import('./Subscription'), Account: () => import('./Account'),
+}
+const Prospect = lazy(screens.Prospect)
+const Leads = lazy(screens.Leads)
+const Saved = lazy(screens.Saved)
+const Credits = lazy(screens.Credits)
+const Subscription = lazy(screens.Subscription)
+const Account = lazy(screens.Account)
+const Admin = lazy(() => import('./Admin'))
+
 // Estado da prospecção compartilhado entre as telas (não se perde ao trocar de aba)
 const ProspectContext = createContext(null)
 export const useProspect = () => useContext(ProspectContext)
 
-const DRAFT_KEY = 'argus:draft'
-export const emptyConfig = () => ({
-  segments: [],
-  country: 'BR',
-  locality: '',
-  radiusKm: 2,
-  maxResults: 100,
-  areas: [],
-  qualification: { enabled: false, criteria: ['has_phone', 'no_website'], minScore: 100 },
-})
+export { emptyConfig }
 
+const DRAFT_KEY = 'argus:draft'
 function loadDraft() {
   try {
     return { ...emptyConfig(), ...JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') }
@@ -129,6 +128,12 @@ function TopBar({ onMenu }) {
 // liga os efeitos de interação enquanto a plataforma está aberta
 function Fx() {
   useEffect(() => initFx(), [])
+  useEffect(() => {
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500))
+    const cancel = window.cancelIdleCallback || clearTimeout
+    const id = idle(() => Object.values(screens).forEach(load => load().catch(() => {})), { timeout: 5000 })
+    return () => cancel(id)
+  }, [])
   return null
 }
 

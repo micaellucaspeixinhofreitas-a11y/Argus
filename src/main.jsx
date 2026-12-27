@@ -25,6 +25,15 @@ function LandingGate() {
 
 const Loading = () => <div className="page-loading"><span className="spinner" /> Carregando…</div>
 
+// Site atualizado com a página aberta: os arquivos antigos saíram do ar, então recarrega uma vez
+window.addEventListener('vite:preloadError', () => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('argus:reload') || 0) < 60000) return
+    sessionStorage.setItem('argus:reload', String(Date.now()))
+    window.location.reload()
+  } catch { /* armazenamento indisponível */ }
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
