@@ -1,4 +1,4 @@
-name: Carrossel de boas-vindas
+name: Dashboard otimizado
 on:
   push:
     branches: [envio]
@@ -20,25 +20,172 @@ jobs:
         run: |
           set -e
           git checkout -B pronto origin/main
-          cat > /tmp/bv.py <<'FIM'
+          cat > /tmp/dash.py <<'FIM'
           def troca(f,*p):
             s=open(f).read()
             for a,b in p:
-              assert s.count(a)==1,a; s=s.replace(a,b)
+              assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
             open(f,'w').write(s)
-          C="      <Suspense fallback={<div className=\"tools tools--wait\" />}><ToolsCarousel /></Suspense>\n\n"
-          troca('src/platform/Dashboard.jsx',(C,''),("      {empty && (\n        <div className=\"card dash__welcome\">","      {/* apresentação da plataforma: só até a primeira prospecção */}\n      {empty && <Suspense fallback={<div className=\"tools tools--wait\" />}><ToolsCarousel /></Suspense>}\n\n      {empty && (\n        <div className=\"card dash__welcome\">"))
-          troca('src/platform/ToolsCarousel.jsx',
-           ("background: '#cdc3f6', color: '#1d1140'","background: '#1f1440', color: '#efe9ff'"),
-           ("background: '#bcd3f5', color: '#0f1f3d'","background: '#10204a', color: '#e6eeff'"),
-           ("background: '#efc9e6', color: '#3a1033'","background: '#35123f', color: '#fbe9ff'"),
-           ("background: '#c3e6e4', color: '#0c2f33'","background: '#0c2b3a', color: '#e2f7ff'"))
+          P='src/platform/'
+          # 1. cada tela em seu próprio arquivo
+          s=open(P+'Saved.jsx').read(); i=s.index('// Converte a configuração salva'); j=s.index('})\n',s.index('export const toDraft'))+3
+          td=s[i:j]; s=s[:i]+s[j:].lstrip('\n')
+          s=s.replace("import { useProspect, emptyConfig } from './Platform'","import { useProspect } from './Platform'\nimport { toDraft } from '../lib/draft'"); open(P+'Saved.jsx','w').write(s)
+          s=open(P+'Platform.jsx').read(); i=s.index('export const emptyConfig'); j=s.index('})\n',i)+3
+          ec=s[i:j]; s=s[:i]+s[j:].lstrip('\n')
+          for n in 'Prospect Leads Saved Credits Subscription Admin Account'.split():
+            a=f"import {n} from './{n}'\n"; assert s.count(a)==1; s=s.replace(a,'')
+          a="const ComponentDetail = lazy(() => import('../pages/tabs/ComponentDetail'))\n"; assert s.count(a)==1
+          s=s.replace(a,a+'''
+          // O Dashboard abre primeiro; as outras telas são baixadas logo depois, com o navegador livre, para o clique no menu ser imediato
+          const screens = {
+            Prospect: () => import('./Prospect'), Leads: () => import('./Leads'), Saved: () => import('./Saved'), Credits: () => import('./Credits'),
+            Subscription: () => import('./Subscription'), Account: () => import('./Account'),
+          }
+          const Prospect = lazy(screens.Prospect)
+          const Leads = lazy(screens.Leads)
+          const Saved = lazy(screens.Saved)
+          const Credits = lazy(screens.Credits)
+          const Subscription = lazy(screens.Subscription)
+          const Account = lazy(screens.Account)
+          const Admin = lazy(() => import('./Admin'))
+          ''').replace("import { tabs } from '../tabs'\n","import { tabs } from '../tabs'\nimport { emptyConfig } from '../lib/draft'\n",1)
+          a="  useEffect(() => initFx(), [])\n"; assert s.count(a)==1
+          s=s.replace(a,a+'''  useEffect(() => {
+              const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500))
+              const cancel = window.cancelIdleCallback || clearTimeout
+              const id = idle(() => Object.values(screens).forEach(load => load().catch(() => {})), { timeout: 5000 })
+              return () => cancel(id)
+            }, [])
+          ''')
+          s=s.replace("const DRAFT_KEY = 'argus:draft'\n","export { emptyConfig }\n\nconst DRAFT_KEY = 'argus:draft'\n",1)
+          open(P+'Platform.jsx','w').write(s)
+          open('src/lib/draft.js','w').write('// Configuração de uma prospecção: vazia e a partir de uma busca salva\n'+ec+'\n'+td)
+          troca('src/main.jsx',("createRoot(document.getElementById('root'))",'''// Site atualizado com a página aberta: os arquivos antigos saíram do ar, então recarrega uma vez
+          window.addEventListener('vite:preloadError', () => {
+            try {
+              if (Date.now() - Number(sessionStorage.getItem('argus:reload') || 0) < 60000) return
+              sessionStorage.setItem('argus:reload', String(Date.now()))
+              window.location.reload()
+            } catch { /* armazenamento indisponível */ }
+          })
+
+          createRoot(document.getElementById('root'))'''))
+          # 2. grade: dois cartões por linha no celular
+          troca('src/components/MagicBento.jsx',("const MIN_PAIR = 200;\n",""),("  rowHeight = 200,\n","  rowHeight = 200,\n  minPair = 200,\n"),("cell(2) >= MIN_PAIR","cell(2) >= s.minPair"),("    gap: Math.max(0, gap),\n","    gap: Math.max(0, gap),\n    minPair,\n"))
+          # 3. painel
+          cta='''    {
+                id: 'new', colSpan: 2, onClick: newProspect,
+          '''
+          s=open(P+'Dashboard.jsx').read(); i=s.index(cta); j=s.index('    },\n  ]\n',i); s=s[:i]+s[j+7:]; open(P+'Dashboard.jsx','w').write(s)
+          s=s
+          troca(P+'Dashboard.jsx',
+           ("import { toDraft } from './Saved'","import { toDraft } from '../lib/draft'"),
+           ("import { Suspense, lazy, useEffect, useMemo, useState } from 'react'","import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'"),
+           ("{clients ? `${fmtInt(clients)} lead(s) viraram cliente` :","{clients ? `${fmtInt(clients)} ${clients === 1 ? 'lead virou cliente' : 'leads viraram clientes'}` :"),
+           ("em negociação ou contatado(s)`","em andamento`"),
+           ("{d}% vs. período anterior","{d}%<span className=\"delta__more\"> vs. período anterior</span>"),
+           ("<LuMinus /> igual ao período anterior","<LuMinus /> igual<span className=\"delta__more\"> ao período anterior</span>"),
+           ("  const [days, setDays] = useState(30)\n  const [data, setData] = useState(null)\n","  const [period, setPeriod] = useState(30)\n  const [data, setData] = useState(null)\n  const [loading, setLoading] = useState(false)\n  const cache = useRef({}) // períodos já abertos: trocar entre eles é imediato\n"),
+           ("""  useEffect(() => {
+              api(`dashboard?dias=${days}`).then(setData).catch(e => setError(e.message))
+            }, [days])
+          ""","""  const store = (key, next) => { cache.current[key] = next; setData(next) }
+            useEffect(() => {
+              let alive = true // uma resposta atrasada não troca o período que está na tela
+              if (cache.current[period]) setData(cache.current[period])
+              setLoading(!cache.current[period])
+              api(`dashboard?dias=${period}`)
+                .then(d => { if (alive) { store(period, d); setError('') } })
+                .catch(e => alive && setError(e.message))
+                .finally(() => alive && setLoading(false))
+              return () => { alive = false }
+            }, [period])
+          """),
+           ("    api(`dashboard?dias=${days}`).then(setData).catch(() => {})\n","    cache.current = {}\n    api(`dashboard?dias=${period}`).then(d => store(period, d)).catch(() => {})\n"),
+           ("    try { await api(`searches?id=${id}`, { method: 'DELETE' }) } catch (e) { setError(e.message) }\n","    cache.current = {}\n    try { await api(`searches?id=${id}`, { method: 'DELETE' }) } catch (e) { setError(e.message) }\n"),
+           ("  if (error) return <div","  if (error && !data) return <div"),
+           ("  const { totals: t, previous: p, quality: q, credits: c } = data\n","  const { totals: t, previous: p, quality: q, credits: c, days } = data\n"),
+           ("      id: 'mapped', colSpan: 2,\n","      id: 'mapped',\n"),("      id: 'fit', colSpan: 2,\n","      id: 'fit',\n"),
+           ("<span>Leads de alta aderência</span>","<span>Alta aderência</span>"),
+           ("{fmtInt(t.leads)} viraram leads · {pct(t.leads, t.mapped)}% de aproveitamento","{pct(t.leads, t.mapped)}% viraram leads"),
+           ("{fmtInt(q.high_fit)} de {fmtInt(q.scored)} leads qualificados atendem aos seus critérios","{fmtInt(q.high_fit)} de {fmtInt(q.scored)} leads avaliados"),
+           ("Ative a qualificação na prospecção para medir a aderência dos leads","Ative a qualificação ao prospectar"),
+           ("de {fmtInt(c.monthly_credits)} · plano {c.plan?.name} · buscas hoje {fmtInt(c.today_used)}/{fmtInt(c.daily_limit)}","de {fmtInt(c.monthly_credits)} · hoje {fmtInt(c.today_used)}/{fmtInt(c.daily_limit)} buscas"),
+           ("<div className=\"page dash\">","<div className=\"page dash\" aria-busy={loading}>"),
+           ("className={days === d ? 'is-on' : ''} onClick={() => setDays(d)}","className={period === d ? 'is-on' : ''} aria-pressed={period === d} onClick={() => setPeriod(d)}"),
+           ("onClick={newProspect}><LuPlus /> Nova prospecção</button>\n        </div>","onClick={newProspect} aria-label=\"Nova prospecção\"><LuPlus /> Nova<span className=\"dash__long\">prospecção</span></button>\n        </div>"),
+           ("        rowHeight={200}\n","        rowHeight={164}\n        minPair={135}\n"),
+           ("['Com telefone', q.phone, 'Contato direto disponível'],","['Com telefone', q.phone, 'Contato direto disponível', q.total],"),
+           ("['Alta aderência', q.high_fit, 'Atendem aos seus critérios']","['Alta aderência', q.high_fit, 'Atendem aos seus critérios', q.scored]"),
+           ("['Sem website', q.no_website, 'Oportunidade de presença digital'],","['Sem website', q.no_website, 'Oportunidade de presença digital', q.total],"),
+           ("['Com e-mail', q.email, 'Endereço de e-mail encontrado'],","['Com e-mail', q.email, 'Endereço de e-mail encontrado', q.total],"),
+           ("].map(([l, n, hint]) => (","].map(([l, n, hint, of]) => ("),
+           ("<strong>{pct(n, q.total)}%</strong>","<strong>{pct(n, of)}%</strong>"),("width: `${pct(n, q.total)}%`","width: `${pct(n, of)}%`"),
+           ("<small>{fmtInt(n)} de {fmtInt(q.total)} · {hint}</small>","<small>{fmtInt(n)} de {fmtInt(of)} · {hint}</small>"),
+           ("      <section className=\"dash__row\">\n","      <section className=\"dash__row dash__row--ranks\">\n"),
+           ("{data.recentRuns.map(","{data.recentRuns.slice(0, 5).map("),("{data.recentLeads.map(","{data.recentLeads.slice(0, 5).map("),
+           ("      {data.savedSearches.length > 0 && (\n        <section className=\"card dash__saved\">","      <section className={`dash__row ${data.savedSearches.length ? 'dash__row--two' : 'dash__row--one'}`}>\n      {data.savedSearches.length > 0 && (\n        <div className=\"card dash__saved\">"),
+           ("        </section>\n      )}\n    </div>\n  )\n}","""        </div>
+                )}
+                  <button type="button" className="card dash__cta" onClick={newProspect}>
+                    <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" loading="lazy" />
+                    <span>
+                      <strong>Nova prospecção</strong>
+                      <span>Escolha o segmento, marque o território no mapa e encontre empresas reais para capturar.</span>
+                      <span className="bk__link">Abrir o mapa <LuChevronRight aria-hidden="true" /></span>
+                    </span>
+                  </button>
+                </section>
+              </div>
+            )
+          }"""))
+          open(P+'app.css','a').write('''
+          /* Dashboard mais compacto: mesmos cartões, menos espaço vazio */
+          .dash .magic-bento, .dash__row { transition: opacity .2s; }
+          .dash[aria-busy="true"] .magic-bento, .dash[aria-busy="true"] .dash__chart { opacity: .55; }
+          .dash__actions .btn .dash__long { margin-left: -2px; }
+          .dash__row--one { grid-template-columns: minmax(0, 1fr); }
+          .dash__row--two > .card { display: flex; flex-direction: column; }
+          .dash__row--two .activity { flex: 1; grid-auto-rows: 1fr; }
+          .app .dash__cta { display: flex; flex-direction: row; align-items: center; gap: 20px; width: 100%; padding: 20px 24px; text-align: left; font: inherit; color: var(--t1); cursor: pointer; background: radial-gradient(120% 140% at 0% 0%, rgba(139, 92, 246, .16), transparent 55%), var(--s1); }
+          .dash__cta > span { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+          .dash__cta strong { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+          .dash__cta > span > span:not(.bk__link) { font-size: 13.5px; line-height: 1.5; color: var(--t2); }
+          .dash__cta .bk__link { margin-top: 4px; }
+          .dash__cta:hover .bk__hero { transform: translateY(-6px) rotate(-6deg); }
+          .app .dash__cta:focus-visible { outline: 2px solid var(--acc-2); outline-offset: 2px; }
+          @media (max-width: 1100px) and (min-width: 701px) { .dash__row--ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+          @media (max-width: 700px) {
+            .dash__actions { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
+            .dash__actions .dash__long, .dash .magic-bento .delta__more { display: none; }
+            .dash .bk__head { gap: 8px; font-size: 12.5px; line-height: 1.25; }
+            .dash .bk__head img { width: 28px; height: 28px; }
+            .dash .bk__num { font-size: 27px; }
+            .dash .bk__foot { white-space: normal; line-height: 1.35; }
+            /* os três rankings ficam lado a lado: desliza para o lado em vez de rolar a página */
+            .dash__row--ranks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-padding: 0 14px; }
+            .dash__row--ranks::-webkit-scrollbar { display: none; }
+            .dash__row--ranks > .card { scroll-snap-align: start; }
+            .app .dash__cta { padding: 16px; gap: 14px; }
+          }
+          ''')
+          # acabamento
+          troca(P+'Dashboard.jsx',("<LuPlus /> Nova<span className=\"dash__long\">prospecção</span></button>","<LuPlus /> <span>Nova<span className=\"dash__long\"> prospecção</span></span></button>"),("rowHeight={164}","rowHeight={172}"))
+          troca(P+'app.css',(".dash__actions .btn .dash__long { margin-left: -2px; }\n",".dash .bk__num { font-size: 34px; }\n.dash .bk__spark { height: 70px; }\n"),
+           (".dash__row--two .activity { flex: 1; grid-auto-rows: 1fr; }\n",".dash__row--two .activity { flex: 1; grid-auto-rows: 1fr; }\n.dash__row--two .activity li:first-child { padding-top: 11px; }\n"),
+           ("  .dash__actions .dash__long,","  .dash__actions .period-toggle { flex-wrap: nowrap; }\n  .app .dash__actions .period-toggle button { padding-inline: 11px; white-space: nowrap; }\n  .dash .bk__spark { height: 60px; }\n  .dash__actions .dash__long,"))
+          troca(P+'AnalyticsChart.jsx',("series.length - 1 - i >= every * 0.8)","x(series.length - 1) - x(i) >= 84)"))
+          troca(P+'app.css',("@media (max-width: 1100px) and (min-width: 701px) {","@media (max-width: 1240px) { .dash .magic-bento .delta__more { display: none; } .dash .bk__foot { white-space: normal; line-height: 1.35; } }\n@media (max-width: 350px) { .app .dash__actions .period-toggle button { padding-inline: 6px; } }\n@media (max-width: 1100px) and (min-width: 701px) {"),
+           ("  .dash__actions .dash__long, .dash .magic-bento .delta__more { display: none; }\n","  .dash__actions .dash__long { display: none; }\n"),
+           ("  .dash .bk__foot { white-space: normal; line-height: 1.35; }\n",""),
+           ("  .app .dash__actions .period-toggle button { padding-inline: 11px; white-space: nowrap; }\n","  .app .dash__actions .period-toggle button { white-space: nowrap; }\n  @media (min-width: 351px) { .app .dash__actions .period-toggle button { padding-inline: 11px; } }\n"))
           FIM
-          python3 /tmp/bv.py
+          python3 /tmp/dash.py
           npm install --no-audit --no-fund --no-save
           npm run build
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add src
-          git commit -q -m 'Carrossel vira boas-vindas para contas novas, com fundos escuros'
+          git commit -q -m 'Dashboard mais compacto e mais leve'
           git push -f origin pronto
