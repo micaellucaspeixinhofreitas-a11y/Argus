@@ -105,7 +105,7 @@ export default function AnalyticsChart({ series, previous = [], days }) {
               <text x={PAD.l - 10} y={y(t) + 4} textAnchor="end" className="ax-tick">{fmtInt(t)}</text>
             </g>
           ))}
-          {series.map((d, i) => (i % every === 0 || i === series.length - 1) && (i === series.length - 1 || series.length - 1 - i >= every * 0.8) && (
+          {series.map((d, i) => (i % every === 0 || i === series.length - 1) && (i === series.length - 1 || x(series.length - 1) - x(i) >= 84) && (
             <text key={d.day} x={x(i)} y={H - 8} textAnchor={i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'} className="ax-tick">{fmtDay(d.day, { day: '2-digit', month: 'short' }).replace('.', '')}</text>
           ))}
           <path d={smooth(prevPts)} className="ax-prev" />

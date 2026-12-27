@@ -3,27 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { LuPlay, LuUpload, LuTrash2 } from 'react-icons/lu'
 import { api, fmtDateTime, fmtInt } from '../lib/api'
 import { countryByCode } from '../lib/countries'
-import { useProspect, emptyConfig } from './Platform'
+import { useProspect } from './Platform'
+import { toDraft } from '../lib/draft'
 import { useAuth } from '../lib/auth'
 import { tierOf, TIERS } from '../lib/tiers'
 import { ListSkeleton } from './Skeleton'
 import EmptyState from './EmptyState'
-
-// Converte a configuração salva no servidor para o formato da tela de prospecção
-export const toDraft = c => ({
-  ...emptyConfig(),
-  segments: c.segments || [],
-  country: c.country || 'BR',
-  locality: c.locality || '',
-  radiusKm: c.radiusKm || 2,
-  maxResults: c.maxResults || 100,
-  areas: (c.areas || []).map(a => ({ lat: a.lat, lng: a.lng, radiusKm: a.radiusKm, label: a.label })),
-  qualification: {
-    enabled: (c.qualification?.criteria || []).length > 0,
-    criteria: c.qualification?.criteria?.length ? c.qualification.criteria : ['has_phone', 'no_website'],
-    minScore: c.qualification?.minScore || 100,
-  },
-})
 
 export default function Saved() {
   const [searches, setSearches] = useState(null)

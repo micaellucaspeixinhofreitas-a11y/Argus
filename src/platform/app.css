@@ -1123,3 +1123,39 @@ a.activity__num { color: var(--acc-2); }
 .tools__bar p { margin: 0; font-size: 14.5px; }
 .tools__bar .btn { flex: none; }
 @media (max-width: 640px) { .tools__bar { flex-direction: column; align-items: stretch; } .tools__bar p { min-height: 3em; } .tools__bar .btn { justify-content: center; } }
+
+/* Dashboard mais compacto: mesmos cartões, menos espaço vazio */
+.dash .magic-bento, .dash__row { transition: opacity .2s; }
+.dash[aria-busy="true"] .magic-bento, .dash[aria-busy="true"] .dash__chart { opacity: .55; }
+.dash .bk__num { font-size: 34px; }
+.dash .bk__spark { height: 70px; }
+.dash__row--one { grid-template-columns: minmax(0, 1fr); }
+.dash__row--two > .card { display: flex; flex-direction: column; }
+.dash__row--two .activity { flex: 1; grid-auto-rows: 1fr; }
+.dash__row--two .activity li:first-child { padding-top: 11px; }
+.app .dash__cta { display: flex; flex-direction: row; align-items: center; gap: 20px; width: 100%; padding: 20px 24px; text-align: left; font: inherit; color: var(--t1); cursor: pointer; background: radial-gradient(120% 140% at 0% 0%, rgba(139, 92, 246, .16), transparent 55%), var(--s1); }
+.dash__cta > span { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.dash__cta strong { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.dash__cta > span > span:not(.bk__link) { font-size: 13.5px; line-height: 1.5; color: var(--t2); }
+.dash__cta .bk__link { margin-top: 4px; }
+.dash__cta:hover .bk__hero { transform: translateY(-6px) rotate(-6deg); }
+.app .dash__cta:focus-visible { outline: 2px solid var(--acc-2); outline-offset: 2px; }
+@media (max-width: 1240px) { .dash .magic-bento .delta__more { display: none; } .dash .bk__foot { white-space: normal; line-height: 1.35; } }
+@media (max-width: 350px) { .app .dash__actions .period-toggle button { padding-inline: 6px; } }
+@media (max-width: 1100px) and (min-width: 701px) { .dash__row--ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .dash__actions { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .dash__actions .period-toggle { flex-wrap: nowrap; }
+  .app .dash__actions .period-toggle button { white-space: nowrap; }
+  @media (min-width: 351px) { .app .dash__actions .period-toggle button { padding-inline: 11px; } }
+  .dash .bk__spark { height: 60px; }
+  .dash__actions .dash__long { display: none; }
+  .dash .bk__head { gap: 8px; font-size: 12.5px; line-height: 1.25; }
+  .dash .bk__head img { width: 28px; height: 28px; }
+  .dash .bk__num { font-size: 27px; }
+  /* os três rankings ficam lado a lado: desliza para o lado em vez de rolar a página */
+  .dash__row--ranks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-padding: 0 14px; }
+  .dash__row--ranks::-webkit-scrollbar { display: none; }
+  .dash__row--ranks > .card { scroll-snap-align: start; }
+  .app .dash__cta { padding: 16px; gap: 14px; }
+}

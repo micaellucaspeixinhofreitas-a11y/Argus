@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LuArrowUpRight, LuArrowDownRight, LuMinus, LuPlus, LuDownload, LuChevronRight, LuPhone } from 'react-icons/lu'
 import { api, fmtInt, fmtDate, fmtDateTime } from '../lib/api'
@@ -12,7 +12,7 @@ import { PageSkeleton } from './Skeleton'
 import SwipeRow from '../components/SwipeRow'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, WhatsappIcon, PlayIcon } from '@hugeicons/core-free-icons'
-import { toDraft } from './Saved'
+import { toDraft } from '../lib/draft'
 import AnalyticsChart from './AnalyticsChart'
 import { waLink } from '../lib/whatsapp'
 
@@ -37,8 +37,8 @@ function Earnings({ earnings, onOpen }) {
       </div>
       <strong className="bk__num"><Num value={cents / 100} prefix="R$ " decimals={2} /></strong>
       <small className="bk__foot">
-        {clients ? `${fmtInt(clients)} lead(s) viraram cliente` : 'Marque em Leads quem virou cliente e o valor fechado'}
-        {open ? ` · ${fmtInt(open)} em negociação ou contatado(s)` : ''}
+        {clients ? `${fmtInt(clients)} ${clients === 1 ? 'lead virou cliente' : 'leads viraram clientes'}` : 'Marque em Leads quem virou cliente e o valor fechado'}
+        {open ? ` · ${fmtInt(open)} em andamento` : ''}
       </small>
     </div>
   )
@@ -53,10 +53,10 @@ function Delta({ now, before }) {
   if (!before && !now) return <span className="delta delta--flat"><LuMinus /> sem dados anteriores</span>
   if (!before) return <span className="delta delta--up"><LuArrowUpRight /> novo no período</span>
   const d = Math.round(((now - before) / before) * 100)
-  if (d === 0) return <span className="delta delta--flat"><LuMinus /> igual ao período anterior</span>
+  if (d === 0) return <span className="delta delta--flat"><LuMinus /> igual<span className="delta__more"> ao período anterior</span></span>
   return (
     <span className={`delta ${d > 0 ? 'delta--up' : 'delta--down'}`}>
-      {d > 0 ? <LuArrowUpRight /> : <LuArrowDownRight />} {d > 0 ? '+' : ''}{d}% vs. período anterior
+      {d > 0 ? <LuArrowUpRight /> : <LuArrowDownRight />} {d > 0 ? '+' : ''}{d}%<span className="delta__more"> vs. período anterior</span>
     </span>
   )
 }
@@ -87,22 +87,34 @@ export default function Dashboard() {
   const { user } = useAuth()
   const { setConfig, setResult, setPendingRun } = useProspect()
   const navigate = useNavigate()
-  const [days, setDays] = useState(30)
+  const [period, setPeriod] = useState(30)
   const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const cache = useRef({}) // períodos já abertos: trocar entre eles é imediato
   const [error, setError] = useState('')
 
+  const store = (key, next) => { cache.current[key] = next; setData(next) }
   useEffect(() => {
-    api(`dashboard?dias=${days}`).then(setData).catch(e => setError(e.message))
-  }, [days])
+    let alive = true // uma resposta atrasada não troca o período que está na tela
+    if (cache.current[period]) setData(cache.current[period])
+    setLoading(!cache.current[period])
+    api(`dashboard?dias=${period}`)
+      .then(d => { if (alive) { store(period, d); setError('') } })
+      .catch(e => alive && setError(e.message))
+      .finally(() => alive && setLoading(false))
+    return () => { alive = false }
+  }, [period])
 
   // ações das linhas deslizáveis
   const removeLead = async id => {
     setData(d => ({ ...d, recentLeads: d.recentLeads.filter(l => l.id !== id) }))
     try { await api(`leads?id=${id}`, { method: 'DELETE' }) } catch (e) { setError(e.message) }
-    api(`dashboard?dias=${days}`).then(setData).catch(() => {})
+    cache.current = {}
+    api(`dashboard?dias=${period}`).then(d => store(period, d)).catch(() => {})
   }
   const removeSaved = async id => {
     setData(d => ({ ...d, savedSearches: d.savedSearches.filter(s => s.id !== id) }))
+    cache.current = {}
     try { await api(`searches?id=${id}`, { method: 'DELETE' }) } catch (e) { setError(e.message) }
   }
   const runSaved = s => {
@@ -118,10 +130,10 @@ export default function Dashboard() {
   }, [])
   const firstName = (user.name || '').trim().split(/\s+/)[0]
 
-  if (error) return <div className="page"><p className="form-error">{error}</p></div>
+  if (error && !data) return <div className="page"><p className="form-error">{error}</p></div>
   if (!data) return <PageSkeleton cards={6} rows={2} />
 
-  const { totals: t, previous: p, quality: q, credits: c } = data
+  const { totals: t, previous: p, quality: q, credits: c, days } = data
   const empty = !t.runs && !t.leads
   const recent = data.series.slice(-14)
   const peak = Math.max(1, ...recent.map(d => d.leads))
@@ -151,7 +163,7 @@ export default function Dashboard() {
           <div className="bk__head"><img src="/icons/moeda.webp" alt="" width="34" height="34" /><span>Créditos disponíveis</span></div>
           <strong className="bk__num"><CountUp value={c.available} /></strong>
           <span className="bk__meter"><i style={{ width: `${creditPct}%` }} /></span>
-          <small className="bk__foot">de {fmtInt(c.monthly_credits)} · plano {c.plan?.name} · buscas hoje {fmtInt(c.today_used)}/{fmtInt(c.daily_limit)}</small>
+          <small className="bk__foot">de {fmtInt(c.monthly_credits)} · hoje {fmtInt(c.today_used)}/{fmtInt(c.daily_limit)} buscas</small>
         </div>
       ),
     },
@@ -177,47 +189,34 @@ export default function Dashboard() {
       ),
     },
     {
-      id: 'mapped', colSpan: 2,
+      id: 'mapped',
       content: (
         <div className="bk">
           <div className="bk__head"><img src="/icons/dados.webp" alt="" width="34" height="34" /><span>Empresas mapeadas</span></div>
           <strong className="bk__num"><CountUp value={t.mapped} /></strong>
-          <small className="bk__foot">{fmtInt(t.leads)} viraram leads · {pct(t.leads, t.mapped)}% de aproveitamento</small>
+          <small className="bk__foot">{pct(t.leads, t.mapped)}% viraram leads</small>
         </div>
       ),
     },
     {
-      id: 'fit', colSpan: 2,
+      id: 'fit',
       content: (
         <div className="bk">
-          <div className="bk__head"><img src="/icons/estrela.webp" alt="" width="34" height="34" /><span>Leads de alta aderência</span></div>
+          <div className="bk__head"><img src="/icons/estrela.webp" alt="" width="34" height="34" /><span>Alta aderência</span></div>
           {q.scored ? <>
             <strong className="bk__num"><CountUp value={pct(q.high_fit, q.scored)} suffix="%" /></strong>
-            <small className="bk__foot">{fmtInt(q.high_fit)} de {fmtInt(q.scored)} leads qualificados atendem aos seus critérios</small>
+            <small className="bk__foot">{fmtInt(q.high_fit)} de {fmtInt(q.scored)} leads avaliados</small>
           </> : <>
             <strong className="bk__num">—</strong>
-            <small className="bk__foot">Ative a qualificação na prospecção para medir a aderência dos leads</small>
+            <small className="bk__foot">Ative a qualificação ao prospectar</small>
           </>}
-        </div>
-      ),
-    },
-    {
-      id: 'new', colSpan: 2, onClick: newProspect,
-      content: (
-        <div className="bk bk--cta">
-          <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" />
-          <div>
-            <h3>Nova prospecção</h3>
-            <p>Escolha o segmento, marque o território no mapa e encontre empresas reais para capturar.</p>
-            <span className="bk__link">Abrir o mapa <LuChevronRight /></span>
-          </div>
         </div>
       ),
     },
   ]
 
   return (
-    <div className="page dash">
+    <div className="page dash" aria-busy={loading}>
       <header className="page__head">
         <div>
           <img className="page__icon" src="/icons/grafico.webp" alt="" width="56" height="56" />
@@ -226,9 +225,9 @@ export default function Dashboard() {
         </div>
         <div className="dash__actions">
           <div className="period-toggle" role="group" aria-label="Período">
-            {PERIODS.map(([d, l]) => <button key={d} className={days === d ? 'is-on' : ''} onClick={() => setDays(d)}>{l}</button>)}
+            {PERIODS.map(([d, l]) => <button key={d} className={period === d ? 'is-on' : ''} aria-pressed={period === d} onClick={() => setPeriod(d)}>{l}</button>)}
           </div>
-          <button className="btn btn--primary btn--sm btn--shine" onClick={newProspect}><LuPlus /> Nova prospecção</button>
+          <button className="btn btn--primary btn--sm btn--shine" onClick={newProspect} aria-label="Nova prospecção"><LuPlus /> <span>Nova<span className="dash__long"> prospecção</span></span></button>
         </div>
       </header>
       {error && <p className="form-error">{error}</p>}
@@ -254,7 +253,8 @@ export default function Dashboard() {
       <MagicBento
         items={bentoItems}
         columns={4}
-        rowHeight={200}
+        rowHeight={172}
+        minPair={135}
         gap={12}
         radius={20}
         enableBorderGlow
@@ -279,15 +279,15 @@ export default function Dashboard() {
           {q.total ? (
             <ul className="meters-list">
               {[
-                ['Com telefone', q.phone, 'Contato direto disponível'],
-                ...(q.scored ? [['Alta aderência', q.high_fit, 'Atendem aos seus critérios']] : []),
-                ['Sem website', q.no_website, 'Oportunidade de presença digital'],
-                ['Com e-mail', q.email, 'Endereço de e-mail encontrado'],
-              ].map(([l, n, hint]) => (
+                ['Com telefone', q.phone, 'Contato direto disponível', q.total],
+                ...(q.scored ? [['Alta aderência', q.high_fit, 'Atendem aos seus critérios', q.scored]] : []),
+                ['Sem website', q.no_website, 'Oportunidade de presença digital', q.total],
+                ['Com e-mail', q.email, 'Endereço de e-mail encontrado', q.total],
+              ].map(([l, n, hint, of]) => (
                 <li key={l}>
-                  <div><span>{l}</span><strong>{pct(n, q.total)}%</strong></div>
-                  <span className="meter"><i style={{ width: `${pct(n, q.total)}%` }} /></span>
-                  <small>{fmtInt(n)} de {fmtInt(q.total)} · {hint}</small>
+                  <div><span>{l}</span><strong>{pct(n, of)}%</strong></div>
+                  <span className="meter"><i style={{ width: `${pct(n, of)}%` }} /></span>
+                  <small>{fmtInt(n)} de {fmtInt(of)} · {hint}</small>
                 </li>
               ))}
             </ul>
@@ -295,7 +295,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="dash__row">
+      <section className="dash__row dash__row--ranks">
         <div className="card">
           <div className="dash__card-head"><h2 className="h2-icon"><img className="h2-ic" src="/icons/lupa.webp" alt="" width="24" height="24" /> Segmentos mais buscados</h2></div>
           <BarList rows={data.segments} empty="Nenhum segmento pesquisado ainda." />
@@ -318,7 +318,7 @@ export default function Dashboard() {
           </div>
           {data.recentRuns.length ? (
             <ul className="activity">
-              {data.recentRuns.map(r => (
+              {data.recentRuns.slice(0, 5).map(r => (
                 <li key={r.id}>
                   <span className="activity__dot" />
                   <div>
@@ -342,7 +342,7 @@ export default function Dashboard() {
           {data.recentLeads.length ? (
             <div className="swipe-list">
               <p className="swipe-hint">Arraste uma linha para o lado para ver as ações.</p>
-              {data.recentLeads.map(l => {
+              {data.recentLeads.slice(0, 5).map(l => {
                 const wa = waLink(l.phone, user?.wa_template, l.name)
                 return (
                   <SwipeRow
@@ -370,8 +370,9 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <section className={`dash__row ${data.savedSearches.length ? 'dash__row--two' : 'dash__row--one'}`}>
       {data.savedSearches.length > 0 && (
-        <section className="card dash__saved">
+        <div className="card dash__saved">
           <div className="dash__card-head">
             <h2 className="h2-icon"><img className="h2-ic" src="/icons/pasta.webp" alt="" width="24" height="24" /> Buscas salvas</h2>
             <Link to="/app/buscas" className="dash__more">Abrir <LuChevronRight /></Link>
@@ -395,8 +396,17 @@ export default function Dashboard() {
               </SwipeRow>
             ))}
           </div>
-        </section>
+        </div>
       )}
+        <button type="button" className="card dash__cta" onClick={newProspect}>
+          <img className="bk__hero" src="/icons/foguete.webp" alt="" width="104" height="104" loading="lazy" />
+          <span>
+            <strong>Nova prospecção</strong>
+            <span>Escolha o segmento, marque o território no mapa e encontre empresas reais para capturar.</span>
+            <span className="bk__link">Abrir o mapa <LuChevronRight aria-hidden="true" /></span>
+          </span>
+        </button>
+      </section>
     </div>
   )
 }
